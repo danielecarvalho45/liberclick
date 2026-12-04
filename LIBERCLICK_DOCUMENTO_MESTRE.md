@@ -123,3 +123,19 @@ Proposta de painel exclusivo da proprietária: integridade do banco, isolamento 
 
 ### Condição de homologação
 Cada controle deverá possuir responsável, critério de aprovação, evidência, situação e pendências. A estrutura inicial de 93 tabelas e os testes SQL por bloco são evidências parciais, não certificação de segurança, conformidade jurídica ou homologação operacional. MFA, monitoramento automático, backup independente, restauração, teste de invasão, autorização efetiva de escrita e segregação operacional ainda precisam ser implementados e validados. A política aprovada não implica que os mecanismos já existam. Estado: política registrada; execução sujeita a escopos e VERDES específicos.
+
+
+## Segurança 02 — Comportamento de autenticação e continuidade de sessão — 04/12/2026
+
+VERDE específico recebido para registro documental do comportamento aprovado. Não autoriza implementação ou alteração do banco neste ato.
+
+- Login cotidiano por e-mail e senha segura. Primeiro acesso e dispositivo novo exigem validação adicional por código enviado ao e-mail verificado.
+- Parâmetros iniciais aprovados para desenho: código de seis dígitos, uso único, validade de 15 minutos; confiança opcional em dispositivo pessoal por até 30 dias. A confiança não substitui autenticação, autorização no servidor ou validade da sessão. Dispositivo compartilhado não deve ser marcado como confiável.
+- Não gerar códigos repetidamente por atualização da página ou do sistema, interrupção momentânea da internet ou retorno de conexão quando a sessão ou confiança permanecem válidas. Renovar sessão de forma segura conforme limites definidos; não restabelecer sessão revogada ou expirada sem autenticação adequada.
+- Exigir nova validação em dispositivo desconhecido, alteração de senha, suspeita de comprometimento, revogação ou expiração da confiança. Recuperação de senha por link seguro de uso único. Central de segurança deverá permitir visualizar e revogar dispositivos e sessões.
+- Código gerado de forma criptograficamente segura, armazenamento protegido (sem código em texto aberto), consumo atômico, limitação de tentativas e reenvios, invalidação do código substituído, proteção contra enumeração e abuso, registro auditável sem segredos. Confiança vinculada ao usuário e a credencial aleatória revogável, não apenas IP, navegador ou identificador fornecido pelo cliente.
+- Não impor aplicativos autenticadores como única alternativa. Código por e-mail é validação complementar e não equivale, por si só, a MFA independente. A exigência de MFA para acessos privilegiados permanece: avaliar passkeys ou outra alternativa segura, com recuperação e reautenticação proporcional ao risco, sem enfraquecer o protocolo aprovado. Não declarar AAL2 apenas por confirmação de e-mail. Validar compatibilidade com Supabase e arquitetura de envio antes da implementação.
+- Testar primeiro acesso, dispositivo novo e reconhecido, atualização, queda e retorno da conexão, validade e uso único do código, reenvio, revogação, isolamento empresarial, abuso, recuperação e impossibilidade de contornar MFA privilegiado. Somente dados fictícios em homologação isolada.
+- Por decisão da fundadora, manter temporariamente o GitHub público enquanto utiliza celular; mudança para privado permanece pendente antes da liberação comercial. Nenhum segredo, dado real ou backup poderá ser publicado.
+
+Estado: comportamento aprovado e registrado; desenho técnico, provedor de e-mail, parâmetros definitivos de sessão e mecanismo MFA privilegiado ainda pendentes de validação e VERDE específico para execução. Nenhum custo contratado, alteração de banco, deploy ou intervenção no CAPO.
