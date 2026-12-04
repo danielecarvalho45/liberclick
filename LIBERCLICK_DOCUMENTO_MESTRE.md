@@ -97,3 +97,29 @@ Auditoria somente leitura realizada após bloco 11: 93 tabelas correspondentes a
 
 ## Ajuste estrutural final — VERDE recebido — 04/12/2026
 Escopo: avaliar FKs sem cobertura no catálogo PostgreSQL, criar índices B-tree mínimos necessários, preservar índices existentes, consolidar as duas políticas SELECT permissivas de support_tickets em uma única expressão OR logicamente equivalente, testar acessos autorizados e negados, repetir advisors e inventário. Nenhuma reconstrução de tabelas, nenhum novo acesso, nenhuma mudança de negócio, nenhuma ativação de módulo, nenhum deploy. Rollback por remoção apenas dos índices novos e restauração das duas políticas originais, se necessário. Testes fictícios transacionais. Estado: autorizado.
+
+
+## Protocolo de Segurança e Proteção de Dados LIBERCLICK — 04/12/2026
+
+VERDE específico da fundadora recebido para registro desta política permanente e obrigatória. Não autoriza implementação, alteração do banco, contratação de serviços ou publicação. A Regra Suprema de proteção do CAPO permanece integralmente vigente.
+
+### Regra suprema de liberação comercial
+Nenhuma empresa poderá iniciar operação comercial ou inserir dados reais no ambiente operacional LIBERCLICK antes da homologação documentada dos mecanismos de segurança, proteção de dados, isolamento empresarial, disponibilidade e recuperação de informações. Contratação online, aceite e pagamento não poderão contornar essa condição. A autorização de liberação será expressa pela fundadora, baseada em evidências de testes. Reavaliar a condição após mudanças relevantes. Segurança é requisito de entrega, não melhoria posterior.
+
+### Controles obrigatórios
+- Isolamento por empresa, filial, perfil e módulo: RLS, chaves de integridade, autorização no servidor, menor privilégio, testes positivos e negativos, inclusive acesso cruzado. Proprietária e suporte não recebem acesso indiscriminado aos dados operacionais dos contratantes.
+- Identidade individual, sem contas compartilhadas; MFA obrigatório em acessos privilegiados; sessões seguras, revogação de acesso e recuperação de conta verificadas. Senhas nunca em texto aberto, nem em registros de auditoria.
+- Criptografia em trânsito e em repouso; segredos em ambiente seguro, nunca no repositório público, navegador, logs ou documentos. Separar credenciais, ambientes e projetos; revisar dependências e configurações de infraestrutura.
+- Backups automáticos criptografados, cópia independente protegida por acesso mínimo, testes periódicos de restauração e plano de continuidade. Definir frequência, retenção, objetivos de recuperação (RPO/RTO) e custo antes da liberação; não presumir que o plano gratuito satisfaz esses requisitos.
+- Auditoria de operações críticas, acessos, alterações de permissões, ações privilegiadas e incidentes. Restringir acesso aos registros e proteger contra adulteração; não registrar segredos ou conteúdo pessoal desnecessário. Monitorar disponibilidade, integridade e acessos suspeitos; prever alertas e resposta a incidentes.
+- Homologação independente com dados fictícios; proibir cópia de dados reais de clientes e do CAPO para testes. Testar restauração, permissões, isolamento, endpoints, dependências e resistência a ataques antes da operação; registrar evidências e corrigir riscos impeditivos.
+- Portal comercial e pagamentos protegidos contra fraude, abuso e duplicidade; validar eventos do provedor no servidor. Não armazenar números completos de cartão ou códigos de segurança; não liberar ambientes por confirmação de pagamento não verificada.
+- Minimização, finalidade, transparência, retenção e descarte controlado de dados; atendimento de direitos dos titulares e exportação/eliminação conforme instruções legítimas e obrigações legais. Acesso excepcional de suporte somente autorizado, temporário, restrito e auditado.
+- LGPD: definir contratualmente os papéis de controlador e operador conforme a finalidade e o tratamento efetivos; em regra o contratante controla seus dados operacionais e LIBERCLICK os opera, sendo controladora de seus próprios dados comerciais. Preparar política de privacidade, cláusulas de tratamento, confidencialidade, gestão de fornecedores e protocolo de incidentes. Operadora deve informar o controlador sem demora injustificada; observar os prazos e critérios legais aplicáveis à comunicação de incidentes à ANPD e aos titulares. Validar juridicamente antes da contratação real.
+- Supabase e demais fornecedores seguem responsabilidade compartilhada; LIBERCLICK responde por sua aplicação, configuração e tratamento sob sua responsabilidade. Avaliar infraestrutura de produção, recursos de recuperação e custos antes de comercializar; nenhum serviço pago sem VERDE específico.
+
+### Central LIBERCLICK SECURITY
+Proposta de painel exclusivo da proprietária: integridade do banco, isolamento empresarial, vulnerabilidades, acessos e sessões, operações críticas, backups e recuperação, incidentes, conformidade LGPD e disponibilidade. Indicadores devem refletir evidências reais; ausência de monitoramento deve aparecer como não verificado. Interface, coleta e alertas permanecem pendentes. HDA continua arquivada para discussão futura.
+
+### Condição de homologação
+Cada controle deverá possuir responsável, critério de aprovação, evidência, situação e pendências. A estrutura inicial de 93 tabelas e os testes SQL por bloco são evidências parciais, não certificação de segurança, conformidade jurídica ou homologação operacional. MFA, monitoramento automático, backup independente, restauração, teste de invasão, autorização efetiva de escrita e segregação operacional ainda precisam ser implementados e validados. A política aprovada não implica que os mecanismos já existam. Estado: política registrada; execução sujeita a escopos e VERDES específicos.
