@@ -31,13 +31,13 @@ create index municipal_reg_demand_sus_idx on lc_private.municipal_regulation_dem
 create function lc_private.guard_municipal_reg_demand() returns trigger language plpgsql security invoker set search_path='' as $$
 begin
  if not exists(select 1 from lc_private.municipal_regulation_requests q where (q.company_id,q.id)=(new.company_id,new.request_id) and q.requested_at<=new.recorded_at) then raise exception 'demand predates request or invalid request' using errcode='23514';end if;
- if case new.demand_kind
+ if (case new.demand_kind
  when 'consultation' then not exists(select 1 from lc_private.health_specialties where (company_id,category_id,id)=(new.company_id,new.specialty_category_id,new.specialty_id) and active)
  when 'laboratory' then not exists(select 1 from lc_private.lab_tests where (company_id,id)=(new.company_id,new.lab_test_id) and active)
  when 'imaging' then not exists(select 1 from lc_private.imaging_exams where (company_id,modality_id,id)=(new.company_id,new.imaging_modality_id,new.imaging_exam_id) and active)
  when 'surgery' then not exists(select 1 from lc_private.care_procedure_catalog where (company_id,id)=(new.company_id,new.procedure_id) and active)
  when 'bed' then not exists(select 1 from lc_private.hospital_units where (company_id,branch_id,id)=(new.company_id,new.hospital_branch_id,new.hospital_unit_id) and active)
- else true end then raise exception 'invalid or inactive demand catalog' using errcode='23514';end if;
+ else true end) then raise exception 'invalid or inactive demand catalog' using errcode='23514';end if;
  return new;
 end $$;
 create trigger municipal_reg_demand_guard before insert on lc_private.municipal_regulation_demand_items for each row execute function lc_private.guard_municipal_reg_demand();
