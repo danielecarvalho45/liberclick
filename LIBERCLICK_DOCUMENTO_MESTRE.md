@@ -612,3 +612,41 @@ Limitações: os testes internos usaram PostgreSQL 17.5 com PostGIS em ambiente 
 ### Regra permanente de reutilização
 
 Antes de propor uma tabela, função ou fluxo persistente, identificar no catálogo e no Documento Mestre as estruturas centrais que já representam a identidade, o fato, a evidência e o controle de acesso. Documentar quais podem ser reutilizadas e quais requisitos de cardinalidade, autoridade, histórico, isolamento ou dependência exigem uma extensão. Preservar estruturas complementares; reunir dados somente com prova de equivalência funcional e análise de impacto. Toda ampliação exige VERDE específico.
+
+## Continuidade da auditoria estrutural — corretiva 082b, 05/12/2026
+
+VERDE de continuidade aplicado exclusivamente a `danielecarvalho45/liberclick` (`main`) e LIBERCLICK-CORE. A migração `20261205220241_liberclick_municipal_structural_followup`, arquivo `database/foundation/082b_municipal_structural_followup.sql`, SHA-256 `2860715f97580fb5e614e4e21b92f6470eb5752c90219e11b0e89bcd823dd2d8`, agrupa quatro mudanças compatíveis, sem criar ou excluir tabelas. A 082 e a 082a foram preservadas. Não houve alteração do CAPO, contratação ou deploy de interfaces.
+
+### Situação individual dos 18 achados
+
+| Achado | Situação | Evidência, decisão ou pendência |
+|---|---|---|
+| A01 | Tratado na 082a | Correlação por ciclo, recusa, transições, revisão e sequência preservadas. Bateria 082a executada novamente. |
+| A02 | Tratado na 082a | Laboratório, imagem, prontuário e regulação mantidos como fontes existentes. Evidência externa segue declaratória. |
+| A03 | Tratado na 082a | Identidade por empresa, cidadão e tipo de rastreamento mais cadeia explícita de sucessão. Unicidade concorrente verificada novamente. |
+| A04 | Corrigido em parte | Oferta e abertura de novo caso especializado exigem serviço ativo na unidade. Bloqueio de linha coordena a checagem com a inativação concorrente. Eventos de casos existentes continuam sujeitos às regras históricas. A contrarreferência segue bloqueada até validar a correspondência entre autorização, atendimento, cidadão e finalidade na cadeia da 065. |
+| A05 | Testado na 082a e revalidado | Duas empresas fictícias e duas unidades por empresa, referências cruzadas rejeitadas e leitura direta privada bloqueada. Gateways, credenciais reais e perfis de operações futuras permanecem fora do teste. |
+| A06 | Corrigido em parte | Avaliações infantis podem vincular peso e altura às observações de sinais vitais usadas também pela nutrição. FKs compostas fixam empresa, unidade e paciente. Novos vínculos validam métrica, data, positividade e unidades `kg`, `cm` ou `m`, com normalização apenas na comparação com snapshot. Registros legados e o fluxo de nutrição foram preservados. Adoção obrigatória, conversão de outras unidades, tratamento de divergências legadas e política de retificação da fonte dependem de governança clínica. |
+| A07 | Corrigido | A validação de microárea, vigência e equipe foi compartilhada por auxiliar privado. As guardas mantêm as combinações distintas de propósito e equipe de ACS e ACE, bem como os contratos de gatilho. |
+| A08 | Mitigado | Checagem versionada compara as tabelas declaradas com a lista explícita mais recente do fiscal, sem derivar o esperado do catálogo em execução. Detectou uma tabela fictícia ausente do manifesto. Predicados assistenciais com diferenças de vigência e autoridade permanecem próprios de cada módulo. |
+| A09 | Preservado | Clientes, pacientes, cidadãos, CNS, CADSUS e CNES têm identidades, finalidades e proveniências diferentes. Mantidos os vínculos já definidos. |
+| A10 | Preservado | Unidade, unidade municipal, APS, equipe territorial, serviços e linhas assistenciais reutilizam chaves e preservam especializações. |
+| A11 | Preservado | Agenda, regulação, comparecimento, retorno clínico e execução SUS representam fatos e autoridades distintos. |
+| A12 | Preservado | Laboratório e imagem mantêm seus itens, amostras ou aquisições, laudos e validações próprios. A 082a já utiliza ambos. |
+| A13 | Preservado | Integrações SUS e mensagens de prestadores têm identidades, contratos e credenciais diferentes. Compartilhar execução depende de equivalência demonstrada. |
+| A14 | Preservado | Mantidas chaves únicas compostas que funcionam como alvos de FKs por escopo. A corretiva usa o mesmo padrão para observações clínicas. |
+| A15 | Otimização limitada à corretiva | Criados índices para os vínculos clínicos e o plano escolar. O advisor indica cobertura integral ausente na FK escolar, mas o prefixo único parcial `(company_id,planned_action_id)` já limita a busca a uma execução por plano. Nenhum índice existente foi removido. Revisão dos demais alertas depende de carga e planos representativos. |
+| A16 | Preservado | Mantidas trilhas distintas de acesso clínico, auditoria de plataforma e segurança, além da separação entre oferta, contratação e ativação de módulos. |
+| A17 | Pendente de regra de negócio | Definir autorização no instante do ato versus autorização no instante da gravação, fechamento tardio, retificação e exceções auditadas. Sem alteração transversal dos guardas temporais. A 082a mantém os controles de sua etapa. |
+| A18 | Corrigido | Uma execução escolar pode referenciar um plano existente, do mesmo escopo, tipo e data planejada. O plano é preservado como histórico, aceita uma execução vinculada e a realização independente continua disponível. Nenhuma tabela ou fluxo paralelo foi criado. |
+
+### Verificação e evidências
+
+- PostgreSQL 17.5 descartável com PostGIS. Reconstrução da fundação versionada com Auth mínimo de teste e sem o agendamento `pg_cron`. Testes positivos e negativos da 082b em duas empresas válidas, com duas unidades por empresa. Verificados novos casos especializados, fechamento de caso existente após inativação, vínculo clínico canônico, preservação de snapshot, tentativa de excluir observação referenciada, escopo de ACS/ACE, plano escolar, execução autônoma, execução vinculada, duplicidade e bloqueio de leitura direta por `authenticated`. Bateria 082a reexecutada depois da corretiva. Rollback integral das baterias e contagens locais finais zeradas.
+- Duas disputas 082b em sessões independentes, com espera de bloqueio observada: inativação de serviço versus oferta nova e execução duplicada do mesmo plano escolar. As quatro disputas 082a também passaram novamente. Bancos descartáveis de concorrência removidos. Evidências reproduzíveis em `database/tests/082b_structural_followup.sql`, `082b_structural_concurrency.py` e `check_integrity_inventory.py`.
+- Fiscal no LIBERCLICK-CORE às 22:03:06 UTC: três controles `passed`. Catálogo final: 87 migrações, 338 tabelas, 338 com RLS, 847 FKs, zero restrições não validadas, zero índices inválidos. Conferidos zero empresas, usuários Auth, avaliações infantis, ações escolares, casos especializados e eventos de rastreamento.
+- Armazenamento final: 55.539.379 bytes no banco, sendo 25.591.808 bytes de relações da aplicação, incluindo 20.201.472 bytes de índices. Diferença de 73.728 bytes frente à leitura registrada após a 082a. Advisor de segurança: 247 INFO de RLS sem política, zero WARN/ERROR. Advisor de desempenho: 126 INFO de cobertura integral de FK e 409 INFO de índices sem uso observado, zero WARN/ERROR. A variação frente à 082a foi de uma FK escolar e dois índices auxiliares das novas referências clínicas. Sem carga operacional, o advisor é insuficiente para determinar remoções ou ganhos de performance.
+
+### Parecer sobre a 083
+
+A fundação está apta para revisão de desenho da 41.03. A retomada da implementação requer novo VERDE e contrato de origem da suspeita, evidência interna e externa, encaminhamento entre unidades e tratamento de retificação e registro tardio. A contrarreferência é dependência apenas se estiver no escopo aprovado da 083. O trabalho de índices de produção e a migração de snapshots legados podem ser avaliados separadamente. A 083 permanece suspensa e a decisão final é da proprietária da LIBERCLICK.
