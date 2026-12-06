@@ -976,3 +976,17 @@ Testes internos em PostgreSQL 17 com PostGIS e Auth mínimo, sem pg_cron. Duas e
 **LIBERCLICK-CORE.** Fiscal às 02:45:31 UTC com 3/3 controles aprovados. Catálogo com 97 migrações, 344/344 tabelas com RLS, 885 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.620.723 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 435 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próxima subetapa 41.07.05 — Regulação de biópsias**, mediante VERDE específico.
+
+## Municipal 41.07.05 — Regulação de biópsias (091)
+
+SQL em `database/foundation/091_municipal_oncology_biopsy_regulation.sql`, SHA-256 `833abf64a1ef9fd7c727eecf40db03c5fcefe32dcffbb1a32a74e6f0872636a0`.
+
+- O item de demanda existente da 059 recebe o vínculo ao evento canônico de pedido de biópsia da 083. Reutiliza ordem, catálogo, caso, paciente, encaminhamento, central e fila das migrações 025, 059, 083, 087 e 088. A nova demanda vinculada exige procedimento coincidente, uma ordem por item, escopo empresarial e de unidade, cronologia e encaminhamento do próprio caso.
+- A admissão preserva as guardas existentes e exige que o marco de fila pertença ao caso do pedido de biópsia e que a ordem esteja sem cancelamento. Uma nova demanda por evento evita duplicação, inclusive concorrente. A estrutura histórica do item continua imutável.
+- A visão privada mostra o estado da fila, o estado da ordem e a última execução documentada no caso, incluindo resultado parcial. Execução administrativa não comprova laudo patológico, proveniência de amostra ou diagnóstico. Redirecionamento após retirada, comunicação com prestadores, autorização entre unidades, API, interface e prazos estatutários seguem pendentes. Os itens históricos sem vínculo seguem seu fluxo anterior. Nenhuma tabela nova ou alteração retroativa de migração.
+
+Testes em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram o vínculo, a falta de encaminhamento ou de evidência, procedimento divergente, empresa divergente, marco inválido, fila sem execução, execução parcial, negação de leitura pelo papel cliente e rollback SQL. Duas sessões concorrentes confirmaram que a tentativa duplicada é rejeitada com SQLSTATE 23505, mantendo um único item. Regressões 082a–082d e 083–090, inventário e fiscal local passaram. Evidências SQL em `database/tests/091_oncology_biopsy_regulation.sql`, carregado com o preâmbulo da bateria 088. Sem teste HTTP ou autenticação real.
+
+**LIBERCLICK-CORE.** Migração `20261206081141_liberclick_municipal_oncology_biopsy_regulation`. Fiscal às 08:12:08 UTC com 3/3 controles aprovados. Catálogo com 98 migrações, 344/344 tabelas com RLS, 886 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.661.683 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 435 índices sem uso observado. Zero WARN ou ERROR. Ambiente descartável da prova concorrente removido.
+
+**Próxima subetapa 41.07.06 — Regulação do estadiamento oncológico**, mediante VERDE específico.
