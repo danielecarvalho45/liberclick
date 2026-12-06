@@ -1158,3 +1158,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206093019_liberclick_municipal_oncology_chemotherapy`. Fiscal às 09:30:44 UTC com 3/3 controles aprovados. Catálogo com 110 migrações, 345/345 tabelas com RLS, 903 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero sessões no projeto oficial. Banco com 57.644.723 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 448 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próximo bloco 41.11 — Radioterapia**, mediante VERDE específico.
+
+## Municipal 41.11 — Radioterapia (104)
+
+SQL em `database/foundation/104_municipal_oncology_radiotherapy.sql`, SHA-256 `a60a29ab6f62ea3c87c61d23652b496232619b2f92fa7f0619f2b094e6df2989`.
+
+- O histórico do caso associa a ordem existente a um plano ativo, ao diagnóstico vigente e a um número de fração declarado. A categoria configurável no catálogo exige procedimento terapêutico e é exclusiva em relação à categoria de quimioterapia. O número de fração é único por plano, inclusive em gravações concorrentes.
+- A validação da 103 foi compartilhada entre quimioterapia e radioterapia. O registro da fração exige execução da mesma ordem e anotação clínica no atendimento concluído da mesma empresa, unidade, paciente e caso. A visão privada apresenta a última tentativa documentada, inclusive resultado parcial. Retificações sinalizam revisão e mantêm o histórico. A execução pode apoiar o marco explícito da 096, sem dispará-lo automaticamente.
+- Nenhuma tabela nova, procedimento real, prescrição, planejamento dosimétrico, cálculo de dose, integração de equipamento, operação entre unidades, API ou interface. A entrega cobre documentação assistencial no banco. Ativação e configuração pelo cliente dependem da superfície operacional autorizada.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram categorização, rejeição de diagnóstico cruzado, número de fração único, rejeição de execução de outra ordem, tentativas parcial e realizada, coexistência com o marco 096, retificação, negação de acesso direto e rollback. Em duas sessões, ordens distintas disputaram a mesma fração e apenas uma foi vinculada. Regressões 082a–082d e 083–103, incluindo quimioterapia após o compartilhamento da guarda, além do fiscal e do inventário, passaram. Evidências em `database/tests/104_oncology_radiotherapy.sql`, com preâmbulos de 088, 085 e 096. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206093441_liberclick_municipal_oncology_radiotherapy`. Fiscal às 09:35:13 UTC com 3/3 controles aprovados. Catálogo com 111 migrações, 345/345 tabelas com RLS, 906 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero frações no projeto oficial. Banco com 57.718.451 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 449 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próximo bloco 41.12 — Cirurgia oncológica**, mediante VERDE específico.
