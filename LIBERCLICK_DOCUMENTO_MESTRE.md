@@ -5,6 +5,135 @@ Versão 0.1 — 04/12/2026
 ## Regra Suprema
 A proteção, integridade e continuidade operacional do CAPO prevalecem sobre qualquer atividade LIBERCLICK. Proibido executar alterações em sistemas externos ou institucionais no escopo LIBERCLICK. Não copiar dados, credenciais, documentos assistenciais ou código sem titularidade e autorização verificadas.
 
+
+## Regras supremas de construção do banco de dados
+
+**Consulta obrigatória — todos os chats e agentes de trabalho da LIBERCLICK, atuais e futuros, inclusive ChatGPT e Codex.** Antes de iniciar investigação, planejamento, construção, manutenção, correção, auditoria ou testes, consultar este capítulo e ler integralmente o Documento Mestre e AGENTS.md. Estas 95 regras consolidam as determinações da proprietária, sem revogar as regras anteriores de segurança, continuidade e não regressão. Aplicar conforme o escopo autorizado; não confundir registro de regra com autorização para nova migração ou deploy. Limitações reais das ferramentas e controles de segurança permanecem aplicáveis. Acessibilidade continua obrigatória conforme as metas registradas no Documento Mestre.
+
+### 1. Arquitetura e filosofia
+
+1. Construir plataforma única, modular, integrada, escalável e personalizável.
+2. Proibir sistemas independentes por produto quando houver possibilidade de reutilização.
+3. Construir cada funcionalidade uma única vez, quando tecnicamente possível.
+4. Reutilizar antes de construir.
+5. Complementar antes de duplicar.
+6. Integrar antes de criar fluxos paralelos.
+7. Manter fonte oficial para cada informação no ambiente empresarial autorizado.
+8. Compor produtos conforme módulos contratados.
+9. Permitir ampliação e redução contratual sem recadastramento ou perda indevida de informações.
+10. Preservar independência funcional e integração dos módulos.
+
+### 2. Continuidade da construção
+
+11. Ler integralmente o Documento Mestre e AGENTS.md antes de iniciar os trabalhos.
+12. Conferir o estado atual do GitHub e Supabase.
+13. Identificar o ponto exato de continuidade.
+14. Não reiniciar construções, auditorias ou testes concluídos sem justificativa técnica.
+15. Respeitar o roteiro oficial.
+16. Exigir VERDE específico para cada novo escopo de implementação.
+17. Não exigir novamente autorização comprovadamente válida para o mesmo escopo.
+18. Preservar decisões aprovadas pela proprietária.
+19. Proibir regressão de comportamento dos chats e agentes de continuidade.
+
+### 3. Tabelas e estruturas SQL
+
+20. Investigar estruturas existentes antes de criar tabelas.
+21. Justificar tecnicamente novas tabelas.
+22. Proibir duplicidades funcionais desnecessárias.
+23. Reutilizar funções, gatilhos, índices e regras de negócio quando aplicável.
+24. Preservar estruturas complementares necessárias.
+25. Garantir normalização e integridade referencial.
+26. Utilizar chaves primárias e estrangeiras adequadas.
+27. Garantir identificação e relacionamento por empresa, unidade e entidade correspondente.
+28. Criar índices mediante necessidade técnica.
+29. Preservar histórico das informações.
+30. Não excluir estruturas existentes sem autorização específica.
+31. Não alterar retroativamente migrações aplicadas.
+32. Utilizar migrações versionadas.
+33. Proibir regressões nas funcionalidades anteriormente construídas.
+
+### 4. Segurança e isolamento
+
+34. Garantir RLS em todas as tabelas da aplicação.
+35. Garantir isolamento entre empresas contratantes.
+36. Garantir isolamento e compartilhamento autorizado entre unidades.
+37. Respeitar permissões individuais dos usuários e profissionais.
+38. Vincular operações à contratação e vigência dos módulos.
+39. Impedir acessos indevidos diretamente pelo banco ou APIs.
+40. Aplicar privilégios mínimos necessários.
+41. Proteger informações pessoais e dados clínicos.
+42. Preservar rastreabilidade das operações.
+43. Proibir exposição de senhas, tokens e credenciais.
+44. Manter LIBERCLICK completamente independente do CAPO.
+
+### 5. Informações clínicas e assistenciais
+
+45. Reutilizar cadastros, prontuários, exames, laudos e procedimentos existentes.
+46. Proibir duplicação desnecessária de registros clínicos.
+47. Preservar registros originais nas retificações.
+48. Registrar autoria, data, horário e justificativa das correções.
+49. Utilizar regras centrais de registro tardio.
+50. Garantir auditoria de exceções clínicas.
+51. Validar origem e correspondência das evidências clínicas.
+52. Vincular etapas assistenciais aos ciclos e episódios correspondentes.
+53. Respeitar autorizações de referência e contrarreferência.
+54. Não automatizar decisões clínicas sem critérios devidamente validados.
+55. Reutilizar funcionalidades clínicas transversais em todos os módulos aplicáveis.
+
+### 6. Testes internos obrigatórios
+
+56. Executar testes positivos e negativos.
+57. Executar testes de integridade referencial.
+58. Executar testes de regressão.
+59. Validar permissões e isolamento.
+60. Utilizar duas empresas fictícias e unidades distintas quando aplicável.
+61. Executar testes de concorrência quando necessários.
+62. Utilizar exclusivamente dados fictícios nos testes.
+63. Garantir rollback ou remoção integral dos ambientes descartáveis.
+64. Executar fiscal de integridade.
+65. Executar advisors de segurança e desempenho.
+66. Verificar consumo de armazenamento.
+67. Registrar evidências reproduzíveis dos testes.
+68. Proibir declaração de testes não realizados.
+69. Diferenciar validação estrutural, teste interno e homologação operacional.
+
+### 7. Execução ininterrupta
+
+70. Após o VERDE, executar integralmente o escopo autorizado.
+71. Proibir interrupções voluntárias para relatórios intermediários.
+72. Proibir encerramento dos trabalhos apenas após diagnóstico.
+73. Proibir encerramento após construção SQL sem aplicação e testes, salvo impedimento real.
+74. Proibir solicitações repetidas de CONTINUAR, APLICAR, TESTAR ou VERDE.
+75. Prosseguir com trabalhos independentes quando uma pendência afetar apenas parte do escopo.
+76. Interromper somente diante de impedimento técnico efetivo, risco comprovado, limitação real da ferramenta ou decisão reservada à proprietária.
+77. Corrigir imediatamente regressões identificadas no comportamento do chat ou agente.
+78. Disponibilizar comando completo de continuidade quando a ferramenta atual não puder executar, respeitando autorização para uso do Codex.
+79. Apresentar relatório consolidado somente após concluir as etapas executáveis.
+
+### 8. Controle financeiro e ferramentas
+
+80. Proibir despesas sem autorização da proprietária.
+81. Monitorar limites de armazenamento e utilização dos serviços.
+82. Aproveitar prioritariamente recursos já contratados.
+83. Utilizar Codex estrategicamente nas construções de maior complexidade, mediante autorização.
+84. Preservar créditos disponíveis.
+85. Não contratar serviços externos sem autorização.
+86. Não realizar deploy sem autorização específica.
+
+### 9. Documentação e governança
+
+87. Registrar construções no GitHub oficial.
+88. Atualizar Documento Mestre após cada escopo executado.
+89. Registrar migrações, commits, evidências, limitações e pendências.
+90. Preservar histórico das decisões.
+91. Manter atualizado o ponto exato de continuidade.
+92. Não permitir alterações unilaterais nas regras de negócio.
+93. Reservar à proprietária a decisão final sobre arquitetura funcional e comercial.
+94. Reservar à proprietária a homologação definitiva.
+95. Exigir cumprimento destas regras em todos os chats e agentes de trabalho.
+
+**Sequência obrigatória:** VERDE → leitura e diagnóstico → verificação de reutilização → construção SQL → versionamento → aplicação no Supabase → testes internos → fiscal e auditoria → atualização do GitHub e Documento Mestre → relatório final. Comunicações breves de progresso não encerram nem suspendem a execução. A homologação operacional exige aprovação expressa da proprietária, em etapa própria.
+
 ## Identidade e propósito
 LIBERCLICK Admin é o primeiro produto da plataforma modular de gestão empresarial. Tudo se resolve com um click. Inteligência para organizar. Tecnologia para simplificar. Inclusão para transformar. Liberdade para viver.
 
