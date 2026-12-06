@@ -1018,3 +1018,17 @@ Testes SQL em PostgreSQL 17 descartável, com PostGIS, Auth mínimo e sem pg_cro
 **LIBERCLICK-CORE.** Migração `20261206083900_liberclick_municipal_oncology_regulation_references`. Fiscal às 08:39:26 UTC com 3/3 controles aprovados. Catálogo com 100 migrações, 344/344 tabelas com RLS, 889 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.727.219 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 436 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próxima subetapa 41.07.08 — Regulação oncológica intermunicipal e estadual**, mediante VERDE específico.
+
+## Municipal 41.07.08 — Regulação oncológica intermunicipal e estadual (094)
+
+SQL em `database/foundation/094_municipal_oncology_external_regulation.sql`, SHA-256 `eef5e61d4288bd1d077485f2aa60beaca10f086d9fcd87362eb8d48671ff17d4`.
+
+- A coordenação do caso pode registrar o destino externo pretendido em uma oferta vigente de prestador credenciado. Reutiliza a referência de 093, o credenciamento de 047, as autorizações de 048, a oferta de 060 e a verificação de elegibilidade de 062. Exige mesmo caso, origem, central, serviço, regulador com atribuição vigente e autorizações de agendamento nos dois sentidos. O vínculo histórico é único por entrada da fila.
+- A classificação intermunicipal ou estadual é declarada pelo regulador com referência documental obrigatória. Validação de pactuação territorial e homologação dos fluxos oficiais continuam pendentes. A projeção privada indica a elegibilidade atual da rota do prestador. Revogação bloqueia nova seleção sem apagar a referência histórica.
+- Sem nova tabela, transmissão de dados, autorização assistencial entre unidades, agendamento, consumo de cotas, portal ativado, interface, conexão com sistemas estaduais ou alteração de migrações aplicadas. A operação futura exige suas próprias autorizações e homologação.
+
+Testes internos em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram referências intermunicipal e estadual declaradas, entrada de outra empresa, sentidos de autorização invertidos, revogação, histórico, negação de leitura direta, preservação de cotas e ausência de registro no portal. Duas sessões confirmaram que a revogação concorrente bloqueou nova referência. Regressões 082a–082d e 083–093, inventário e fiscal local aprovados. Dados fictícios revertidos na bateria e ambiente descartável removido. Evidências em `database/tests/094_oncology_external_regulation.sql`, executado com o preâmbulo da 088. Sem teste HTTP, autenticação real ou homologação externa.
+
+**LIBERCLICK-CORE.** Migração `20261206084451_liberclick_municipal_oncology_external_regulation`. Fiscal às 08:45:25 UTC com 3/3 controles aprovados. Catálogo com 101 migrações, 344/344 tabelas com RLS, 891 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.800.947 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 438 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próxima subetapa 41.07.09 — APAC na regulação oncológica**, mediante VERDE específico.
