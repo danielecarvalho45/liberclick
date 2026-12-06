@@ -1074,3 +1074,17 @@ Testes SQL com duas empresas fictícias em PostgreSQL 17 descartável, PostGIS, 
 **LIBERCLICK-CORE.** Migração `20261206090002_liberclick_municipal_oncology_regulation_alerts`. Fiscal às 09:00:29 UTC com 3/3 controles aprovados. Catálogo com 104 migrações, 344/344 tabelas com RLS, 893 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.948.403 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 440 índices sem uso observado. Zero WARN ou ERROR. Ambiente descartável removido.
 
 **Próxima subetapa 41.07.12 — Integração da navegação com a regulação oncológica**, mediante VERDE específico.
+
+## Municipal 41.07.12 — Integração da navegação com a regulação oncológica (098)
+
+SQL em `database/foundation/098_municipal_oncology_regulation_navigation.sql`, SHA-256 `a71015fb4b84a1ad091153f43d69289d55e216badd2d18a68d9af594aa27bda5`.
+
+- O navegador ativo e designado pode abrir uma tarefa da 086 vinculada à entrada da fila da 088. O vínculo explícito exige mesma empresa, unidade, caso e paciente. Se houver uma referência clínica a encaminhamento, ela deve corresponder à própria solicitação da fila. A tarefa de navegação pode acompanhar uma entrada em espera ou com central indisponível. A retirada bloqueia nova abertura, inclusive em concorrência, com o bloqueio introduzido na 093.
+- A visão privada reúne situação da fila, fase clínica, situação da tarefa, data de acompanhamento e responsável corrente. A troca de navegador, a conclusão e o cancelamento continuam na trilha da 086. A retirada da fila preserva a tarefa já aberta e seu desfecho explícito. O vínculo é opcional para as tarefas existentes; nenhuma tarefa é criada pelos alertas.
+- Nenhuma tabela nova, alteração retroativa, API, interface, envio, atribuição automática ou operação entre unidades. Configuração e distribuição futuras devem respeitar perfis, licenciamento e autonomia do cliente.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram inclusão, entradas cruzadas, unidade divergente, encaminhamento de outra solicitação, troca de navegador, rejeição do responsável anterior, retirada, resolução posterior, leitura direta negada e rollback. Duas sessões confirmaram que a retirada concorrente bloqueia a abertura de nova tarefa. Regressões 082a–082d e 083–097, fiscal local e inventário passaram. Evidências em `database/tests/098_oncology_regulation_navigation.sql`, com preâmbulos de 088 e 086. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206090447_liberclick_municipal_oncology_regulation_navigation`. Fiscal às 09:05:13 UTC com 3/3 controles aprovados. Catálogo com 105 migrações, 344/344 tabelas com RLS, 894 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 57.005.747 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 441 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próxima subetapa 41.07.13 — Auditoria da regulação oncológica**, mediante VERDE específico.
