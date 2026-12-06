@@ -1088,3 +1088,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206090447_liberclick_municipal_oncology_regulation_navigation`. Fiscal às 09:05:13 UTC com 3/3 controles aprovados. Catálogo com 105 migrações, 344/344 tabelas com RLS, 894 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 57.005.747 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 441 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próxima subetapa 41.07.13 — Auditoria da regulação oncológica**, mediante VERDE específico.
+
+## Municipal 41.07.13 — Auditoria da regulação oncológica (099)
+
+SQL em `database/foundation/099_municipal_oncology_regulation_audit.sql`, SHA-256 `be14c1651ab95803eeb0f550bcee7bcd0bff822ec3b4b61836403e2108b5cad1`.
+
+- A função privada reutiliza a linha do tempo da auditoria municipal 069 para uma solicitação oncológica habilitada, com filtros explícitos de empresa, unidade, solicitação e data de corte. Acrescenta habilitação e revogação da central, entrada e retirada da fila, marcos do caso, referências e tarefas de navegação vinculadas. Eventos clínicos contextuais aparecem uma vez por caso na consulta, enquanto referências e tarefas aparecem somente na solicitação ou entrada correspondente.
+- A trilha expõe metadados dos eventos, com ator quando registrado na fonte, sem trazer justificativas, prontuários, laudos, números oficiais ou tokens. O corte é por timestamps de origem e não reconstitui um snapshot histórico. Alertas operacionais derivados continuam na visão corrente da 097. A função não cria um log de consultas.
+- Nenhuma tabela nova, API, interface, alteração de autorização, envio externo ou alteração retroativa. A exposição futura depende de perfis, licenciamento e homologação.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram escopo empresarial e de unidade, corte temporal, preservação após retirada, contagem sem duplicação por caso, separação de duas solicitações no mesmo caso e ausência de execução direta pelo papel cliente. Verificações adicionais com 094 e 095 confirmaram a referência externa e a decisão de APAC na trilha. Regressões 082a–082d e 083–098, fiscal local e inventário passaram. Evidências em `database/tests/099_oncology_regulation_audit.sql`, com preâmbulos de 088, 086 e 098. Dados fictícios revertidos e ambiente descartável removido. Sem nova escrita concorrente, teste HTTP ou autenticação real.
+
+**LIBERCLICK-CORE.** Migração `20261206091008_liberclick_municipal_oncology_regulation_audit`. Fiscal às 09:10:43 UTC com 3/3 controles aprovados. Catálogo com 106 migrações, 344/344 tabelas com RLS, 894 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A consulta sem escopo retornou zero linhas. Banco com 57.013.939 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 441 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próxima subetapa 41.07.14 — Indicadores da regulação oncológica**, mediante VERDE específico.
