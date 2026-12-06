@@ -990,3 +990,17 @@ Testes em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Du
 **LIBERCLICK-CORE.** Migração `20261206081141_liberclick_municipal_oncology_biopsy_regulation`. Fiscal às 08:12:08 UTC com 3/3 controles aprovados. Catálogo com 98 migrações, 344/344 tabelas com RLS, 886 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.661.683 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 435 índices sem uso observado. Zero WARN ou ERROR. Ambiente descartável da prova concorrente removido.
 
 **Próxima subetapa 41.07.06 — Regulação do estadiamento oncológico**, mediante VERDE específico.
+
+## Municipal 41.07.06 — Regulação do estadiamento oncológico (092)
+
+SQL em `database/foundation/092_municipal_oncology_staging_regulation.sql`, SHA-256 `879301eb027cf6d52dd6745dc31e0d762e70ec3da8cc1f8570e1970f495c8dc9`.
+
+- A demanda explicitamente destinada ao estadiamento referencia o evento canônico de solicitação de exame da 083 e reutiliza o catálogo e o pedido de laboratório ou imagem. A guarda exige diagnóstico confirmado, mesma empresa, unidade, caso e paciente, encaminhamento vinculado e correspondência com o exame. Um único item regulatório pode usar aquele evento. Demandas anteriores continuam com seu comportamento.
+- A fila da 088 conserva suas regras de central, escopo e classificação. A admissão de demanda de estadiamento exige o marco de confirmação do mesmo caso. A visão privada mostra o laudo vigente documentado para o exame, a classificação diagnóstica e o estágio clínico vigente da 085. A retificação no prontuário pode retirar o estágio da visão corrente, preservando o histórico. A presença de estágio indica documentação no caso e não conclui automaticamente a demanda ou associa o estágio ao laudo exibido.
+- Sem novas tabelas, classificação automática, regra clínica cadastrada, estadiamento patológico, autorização entre unidades, API ou interface. Qualquer superfície futura observará licenciamento, escopo e autonomia do cliente.
+
+Testes SQL em PostgreSQL 17 descartável, com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram admissão, ausência de confirmação, evidência inválida ou cruzada, quantidade divergente, duplicidade, correção do prontuário, histórico, acesso direto negado e rollback. O fluxo positivo de referência foi imagem. Duas sessões concorrentes confirmaram a rejeição de item duplicado com SQLSTATE 23505. Regressões 082a–082d e 083–091, inventário e fiscal local passaram. Evidências em `database/tests/092_oncology_staging_regulation.sql`, executado com os preâmbulos de 088 e 085. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206083016_liberclick_municipal_oncology_staging_regulation`. Fiscal às 08:30:48 UTC com 3/3 controles aprovados. Catálogo com 99 migrações, 344/344 tabelas com RLS, 887 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.702.643 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 435 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próxima subetapa 41.07.07 — Referências da regulação oncológica**, mediante VERDE específico.
