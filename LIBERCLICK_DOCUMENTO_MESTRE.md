@@ -1060,3 +1060,17 @@ Testes SQL em PostgreSQL 17 descartável, com PostGIS, Auth mínimo e sem pg_cro
 **LIBERCLICK-CORE.** Migração `20261206085516_liberclick_municipal_oncology_treatment_start`. Fiscal às 08:55:44 UTC com 3/3 controles aprovados. Catálogo com 103 migrações, 344/344 tabelas com RLS, 893 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.932.019 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 440 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próxima subetapa 41.07.11 — Alertas da regulação oncológica**, mediante VERDE específico.
+
+## Municipal 41.07.11 — Alertas da regulação oncológica (097)
+
+SQL em `database/foundation/097_municipal_oncology_regulation_alerts.sql`, SHA-256 `171608905a307dca203c0d2e7ddd1655f4b80253c2b6f61c7a946fe1af3b9784`.
+
+- A visão privada consolida central indisponível, avaliação de prioridade pendente, prazo diagnóstico operacional vencendo no dia ou vencido, revisão da evidência de início do tratamento, referência externa indisponível e revisão de item APAC. Reutiliza as fontes das migrações 088, 089, 090, 094, 095 e 096, com escopo de empresa, unidade, central e caso.
+- Alertas de prioridade e prazo são consolidados quando há vários itens da mesma demanda ou caso. A conclusão registrada, a classificação humana ou a retirada da última entrada pertinente atualizam a visão sem produzir cópias dos registros de origem. A APAC substituída pela cadeia de renovação fica fora da revisão corrente. O prazo é operacional, sem inferência de infração aos prazos legais.
+- Nenhuma tabela nova, regra comercial, agendamento de tarefas, envio externo, confirmação de leitura, API ou interface. Distribuição por perfil e canal requer homologação e autorização da superfície operacional.
+
+Testes SQL com duas empresas fictícias em PostgreSQL 17 descartável, PostGIS, Auth mínimo e sem pg_cron. Passaram prioridade pendente e resolução, central indisponível, vencimento no dia e em atraso, deduplicação, preservação de escopo, retirada, negação de leitura direta, ausência de escrita em comunicações e notificações e rollback. Verificações adicionais com os cenários 094–096 confirmaram os alertas de revogação externa, revogação de APAC e revisão da evidência de tratamento. Regressões 082a–082d e 083–096, fiscal local e inventário passaram. Bateria principal em `database/tests/097_oncology_regulation_alerts.sql`, com o preâmbulo da 088 e os auxiliares da 089. A visão é consultiva e não introduz escrita concorrente. Sem testes HTTP ou autenticação real.
+
+**LIBERCLICK-CORE.** Migração `20261206090002_liberclick_municipal_oncology_regulation_alerts`. Fiscal às 09:00:29 UTC com 3/3 controles aprovados. Catálogo com 104 migrações, 344/344 tabelas com RLS, 893 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.948.403 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 440 índices sem uso observado. Zero WARN ou ERROR. Ambiente descartável removido.
+
+**Próxima subetapa 41.07.12 — Integração da navegação com a regulação oncológica**, mediante VERDE específico.
