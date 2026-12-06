@@ -1004,3 +1004,17 @@ Testes SQL em PostgreSQL 17 descartável, com PostGIS, Auth mínimo e sem pg_cro
 **LIBERCLICK-CORE.** Migração `20261206083016_liberclick_municipal_oncology_staging_regulation`. Fiscal às 08:30:48 UTC com 3/3 controles aprovados. Catálogo com 99 migrações, 344/344 tabelas com RLS, 887 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.702.643 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 435 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próxima subetapa 41.07.07 — Referências da regulação oncológica**, mediante VERDE específico.
+
+## Municipal 41.07.07 — Referências da regulação oncológica (093)
+
+SQL em `database/foundation/093_municipal_oncology_regulation_references.sql`, SHA-256 `8bb3c17456846d599cbcaed4ce87b631f8485b3fd59d8b90cbf1d1ee0bee8b08`.
+
+- O regulador com atribuição vigente registra a seleção de uma oferta local para a entrada oncológica em espera. O vínculo fica no evento imutável de coordenação do caso da 081 e reutiliza solicitação, atribuição, central, fila, oferta e serviço das migrações 057, 059, 060, 087 e 088. A guarda exige o mesmo caso, paciente, empresa, unidade, central e serviço, além de oferta vigente e serviço ativo. Uma especialidade definida na oferta deve coincidir com a demanda.
+- Cada entrada admite uma seleção inicial. Retirada da fila preserva a referência registrada. O bloqueio da entrada ordena seleção e retirada concorrentes. A visão privada mostra o destino selecionado e o estado da fila.
+- A seleção registra o destino pretendido. Consumo de cotas, agendamento, envio ao prestador, contrarreferência, troca de destino, encaminhamento entre unidades, API e interface permanecem fora desta entrega. Nenhuma tabela nova ou edição retroativa. Perfis operacionais e autogestão do cliente dependem de homologação da superfície.
+
+Testes SQL em PostgreSQL 17 descartável, com PostGIS, Auth mínimo e sem pg_cron. Foram validados destino local, oferta de outra unidade ou fora da vigência, empresa cruzada, duplicidade, preservação da cota, histórico após retirada, negação de acesso direto e rollback. Em duas sessões, a retirada concorrente impediu o registro posterior da referência. Regressões 082a–082d e 083–092, fiscal local e inventário passaram. Evidências em `database/tests/093_oncology_regulation_references.sql`, executado com o preâmbulo da 088. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206083900_liberclick_municipal_oncology_regulation_references`. Fiscal às 08:39:26 UTC com 3/3 controles aprovados. Catálogo com 100 migrações, 344/344 tabelas com RLS, 889 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.727.219 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 436 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próxima subetapa 41.07.08 — Regulação oncológica intermunicipal e estadual**, mediante VERDE específico.
