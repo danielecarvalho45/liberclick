@@ -1144,3 +1144,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206092513_liberclick_municipal_oncology_apac_dossier`. Fiscal às 09:25:46 UTC com 3/3 controles aprovados. Catálogo com 109 migrações, 345/345 tabelas com RLS, 900 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero dossiês no projeto oficial. Banco com 57.530.035 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 447 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próximo bloco 41.10 — Quimioterapia**, mediante VERDE específico.
+
+## Municipal 41.10 — Quimioterapia (103)
+
+SQL em `database/foundation/103_municipal_oncology_chemotherapy.sql`, SHA-256 `7b40771b744819cb2046715d8a6229ce4fb02c7ab5407cf56390eb9606808aaa`.
+
+- O histórico oncológico registra a ordem assistencial vinculada a um plano ativo e ao diagnóstico vigente, com ciclo e sessão declarados. Reutiliza 023, 025, 081, 083, 085 e 096, com uma classificação configurável no catálogo de procedimentos. Um número de sessão só pode aparecer uma vez por ciclo no mesmo plano. Novas tentativas da mesma ordem são registradas como execuções distintas do procedimento existente.
+- Cada registro de sessão exige execução da ordem vinculada, anotação clínica do autor no mesmo atendimento concluído e correspondência de empresa, unidade, paciente e caso. A visão privada mostra a última execução documentada, incluindo resultado parcial. A retificação da evidência sinaliza revisão. A execução pode sustentar também o marco explícito da 096, sem gerar esse marco automaticamente.
+- Nenhuma tabela nova, protocolo ou procedimento real cadastrado, prescrição, cálculo de dose, indicação terapêutica, administração de medicamentos, estoque, APAC, autorização entre unidades, API ou interface. A classificação e a numeração declaradas não certificam execução clínica nem conformidade legal. Autogestão futura depende de perfis e homologação.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram ordem categorizada, rejeição de diagnóstico cruzado, slot de sessão único, divergência entre ordem e execução, execução parcial e realizada, coexistência com o marco 096, retificação, acesso direto negado e rollback. Em duas sessões, ordens distintas disputaram a mesma sessão do ciclo e apenas uma foi vinculada. Regressões 082a–082d e 083–102, inventário e fiscal local passaram. Evidências em `database/tests/103_oncology_chemotherapy.sql`, com preâmbulos de 088, 085 e 096. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206093019_liberclick_municipal_oncology_chemotherapy`. Fiscal às 09:30:44 UTC com 3/3 controles aprovados. Catálogo com 110 migrações, 345/345 tabelas com RLS, 903 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero sessões no projeto oficial. Banco com 57.644.723 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 448 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próximo bloco 41.11 — Radioterapia**, mediante VERDE específico.
