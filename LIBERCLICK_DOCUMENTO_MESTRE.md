@@ -1172,3 +1172,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206093441_liberclick_municipal_oncology_radiotherapy`. Fiscal às 09:35:13 UTC com 3/3 controles aprovados. Catálogo com 111 migrações, 345/345 tabelas com RLS, 906 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero frações no projeto oficial. Banco com 57.718.451 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 449 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próximo bloco 41.12 — Cirurgia oncológica**, mediante VERDE específico.
+
+## Municipal 41.12 — Cirurgia oncológica (105)
+
+SQL em `database/foundation/105_municipal_oncology_surgery.sql`, SHA-256 `acb68e01d961751d2cc91ee2a3c1fb6d33baf7e933bf5aedd23dbdf86e379580`.
+
+- O histórico do caso vincula a ordem cirúrgica já existente ao plano ativo e ao diagnóstico vigente. O catálogo admite classificação explícita de cirurgia terapêutica oncológica. A proteção contra duplicidade mantém um vínculo cirúrgico por ordem. Reutilizados os controles de escopo e cronologia das migrações 103 e 104.
+- A execução referencia a mesma ordem e exige anotação de evolução no contexto assistencial correspondente. Para internação, a execução deve ocorrer no intervalo da admissão e a anotação deve estar vinculada ao contexto hospitalar existente. A visão privada exibe a última execução documentada, inclusive parcial, e sinaliza quando a evidência foi retificada. O registro cirúrgico não abre automaticamente o marco formal de início do tratamento.
+- Nenhuma tabela nova, procedimento real, sequência de centro cirúrgico, agendamento, confirmação anatomopatológica, integração de equipamentos, autorização entre unidades, API ou interface. O caminho positivo específico da cirurgia foi testado em internação. A operação ambulatorial e o marco formal de início por evidência hospitalar continuam sujeitos à validação do respectivo fluxo.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram categorização, rejeição de diagnóstico cruzado, rejeição de execução de outra ordem e de anotação fora do contexto, resultados parcial e realizado em internação, retificação, acesso direto negado e rollback. Duas sessões confirmaram bloqueio de vínculo duplicado da mesma ordem. Regressões 082a–082d e 083–104, incluindo as duas modalidades que compartilham a guarda, fiscal e inventário passaram. Evidências em `database/tests/105_oncology_surgery.sql`, com preâmbulos de 088, 085 e 096. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206101907_liberclick_municipal_oncology_surgery`. Fiscal às 10:19:40 UTC com 3/3 controles aprovados. Catálogo com 112 migrações, 345/345 tabelas com RLS, 909 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero ordens no projeto oficial. Banco com 57.833.139 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 451 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próximo bloco 41.13 — Hormonioterapia e imunoterapia**, mediante VERDE específico.
