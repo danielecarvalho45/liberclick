@@ -1186,3 +1186,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206101907_liberclick_municipal_oncology_surgery`. Fiscal às 10:19:40 UTC com 3/3 controles aprovados. Catálogo com 112 migrações, 345/345 tabelas com RLS, 909 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero ordens no projeto oficial. Banco com 57.833.139 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 451 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próximo bloco 41.13 — Hormonioterapia e imunoterapia**, mediante VERDE específico.
+
+## Municipal 41.13 — Hormonioterapia e imunoterapia (106)
+
+SQL em `database/foundation/106_municipal_oncology_systemic_therapy.sql`, SHA-256 `bb22cdc1c832edbf309093d33da53ab90bcf34d433cabd8ccd42fe46d2b403c0`.
+
+- O histórico oncológico vincula a ordem assistencial já existente ao plano ativo, ao diagnóstico vigente e à modalidade configurada no catálogo. A classificação explícita distingue hormonioterapia e imunoterapia e é incompatível com as categorias de quimioterapia, radioterapia e cirurgia. A guarda compartilhada das 103–105 mantém escopo, autoria, cronologia e correspondência entre ordem, execução e prontuário.
+- A evolução clínica em atendimento concluído pode ser registrada como acompanhamento, sem prova de administração. Quando existe execução assistencial, ela tem registro próprio e refere a ordem vinculada. A visão privada mostra a última execução e o último acompanhamento, preserva resultados parciais e sinaliza revisão da evidência retificada. O início efetivo preserva seu registro explícito da 096.
+- Nenhuma tabela nova, medicamento ou procedimento real, cálculo de dose, prescrição, dispensação, registro de administração domiciliar, inferência de adesão, interoperabilidade externa, interface ou operação entre unidades. A configuração pelo cliente depende da futura superfície operacional autorizada.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram categorias e desencontro entre modalidades, rejeição de diagnóstico cruzado, acompanhamento hormonal sem execução inferida, execuções de imunoterapia parcial e realizada, rejeição de ordem divergente, compatibilidade com o marco 096, retificação e negação de acesso direto. Duas sessões confirmaram bloqueio de vínculo duplicado da mesma ordem. Regressões 082a–082d e 083–105, incluindo as modalidades com guarda compartilhada, fiscal local e inventário passaram. Evidências em `database/tests/106_oncology_systemic_therapy.sql`, com preâmbulos de 088, 085 e 096. Rollback confirmado e ambiente descartável removido. Sem teste HTTP ou autenticação real.
+
+**LIBERCLICK-CORE.** Migração `20261206102918_liberclick_municipal_oncology_systemic_therapy`. Fiscal às 10:29:53 UTC com 3/3 controles aprovados. Catálogo com 113 migrações, 345/345 tabelas com RLS, 912 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero ordens no projeto oficial. Banco com 57.964.211 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 453 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próximo bloco 41.14 — Farmácia oncológica**, mediante VERDE específico.
