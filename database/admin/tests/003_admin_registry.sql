@@ -1,0 +1,37 @@
+begin;
+do $$
+declare co uuid; other uuid; br uuid; ob uuid; u uuid; ownerid uuid; sid uuid; osid uuid; r uuid; c uuid; s uuid; st uuid; today date:=(statement_timestamp() at time zone 'UTC')::date;
+begin
+ insert into public.companies(name) values('Ficticia Admin 03 A') returning id into co;
+ insert into public.companies(name) values('Ficticia Admin 03 B') returning id into other;
+ insert into public.branches(company_id,name) values(co,'Principal') returning id into br;
+ insert into public.branches(company_id,name) values(other,'Externa') returning id into ob;
+ insert into auth.users(id) values(gen_random_uuid()) returning id into ownerid;
+ insert into public.profiles(user_id,display_name) values(ownerid,'Gestora fictícia');
+ insert into public.platform_memberships(user_id,platform_role) values(ownerid,'owner');
+ insert into auth.sessions(id,user_id,aal) values(gen_random_uuid(),ownerid,'aal2') returning id into osid;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',ownerid,'session_id',osid,'aal','aal2','role','authenticated')::text,true);
+ perform public.admin_register_contract(co,'FICTICIO-'||co::text,null,today,null,0,1::smallint,'teste ficticio',jsonb_build_array(jsonb_build_object('module_code','admin')));
+ begin perform public.admin_registry_save(co,br,'customer',null,'Negado',true); raise exception 'owner accepted'; exception when insufficient_privilege then null; end;
+ insert into auth.users(id) values(gen_random_uuid()) returning id into u;
+ insert into public.profiles(user_id,display_name) values(u,'Gestor fictício');
+ insert into auth.sessions(id,user_id,aal) values(gen_random_uuid(),u,'aal2') returning id into sid;
+ insert into public.roles(company_id,name) values(co,'Gestor fictício') returning id into r;
+ insert into public.memberships(company_id,user_id,role_id,all_branches) values(co,u,r,true);
+ insert into public.company_auth_policies(company_id,preferred_method) values(co,'password');
+ insert into lc_private.company_session_authorizations(company_id,user_id,session_id,policy_version,authorized_at,expires_at) values(co,u,sid,1,now()-interval '1 hour',now()+interval '1 hour');
+ insert into public.role_permissions(company_id,role_id,permission_code) values(co,r,'company.manage'),(co,r,'admin.read');
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'session_id',sid,'aal','aal2','role','authenticated')::text,true);
+ c:=public.admin_registry_save(co,br,'customer',null,'Cliente fictício',true);
+ st:=public.admin_registry_save(co,br,'staff',null,'Profissional fictício',true);
+ s:=public.admin_registry_save(co,br,'service',null,'Serviço fictício',true);
+ perform public.admin_registry_save(co,br,'customer',c,'Cliente atualizado',true);
+ if not exists(select 1 from public.customers where id=c and display_name='Cliente atualizado') or not exists(select 1 from public.staff_branches where staff_id=st and branch_id=br) or not exists(select 1 from public.branch_services where service_id=s and branch_id=br) then raise exception 'registry failed'; end if;
+ if (select count(*) from public.audit_events where company_id=co and action like 'admin.registry.%')<>4 then raise exception 'audit failed'; end if;
+ begin perform public.admin_registry_save(other,ob,'customer',c,'Negado',true); raise exception 'cross tenant accepted'; exception when insufficient_privilege then null; end;
+ begin perform public.admin_registry_save(co,br,'customer',c,'Negado',false); raise exception 'inactive accepted'; exception when invalid_parameter_value then null; end;
+ perform set_config('request.jwt.claims','{}',true);
+ begin perform public.admin_registry_save(co,br,'customer',null,'Negado',true); raise exception 'anonymous accepted'; exception when insufficient_privilege then null; end;
+end $$;
+select 'admin03 tests passed' as result;
+rollback;
