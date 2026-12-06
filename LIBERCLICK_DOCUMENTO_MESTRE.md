@@ -1032,3 +1032,17 @@ Testes internos em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg
 **LIBERCLICK-CORE.** Migração `20261206084451_liberclick_municipal_oncology_external_regulation`. Fiscal às 08:45:25 UTC com 3/3 controles aprovados. Catálogo com 101 migrações, 344/344 tabelas com RLS, 891 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.800.947 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 438 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próxima subetapa 41.07.09 — APAC na regulação oncológica**, mediante VERDE específico.
+
+## Municipal 41.07.09 — APAC na regulação oncológica (095)
+
+SQL em `database/foundation/095_municipal_oncology_apac.sql`, SHA-256 `d2bbacccb91db9db37d1b365a3ab3280c9244eba959019d07f3ec1e83fe37231`.
+
+- O novo vínculo de APAC com solicitação da central oncológica habilitada exige classificação diagnóstica atual do caso aberto, mesmo paciente, empresa e unidade, encaminhamento do próprio caso e código e versão diagnóstica coincidentes. Reutiliza as migrações 036, 067–067c, 083, 085, 087 e 088. Autorizações legadas e AIH preservam os fluxos existentes.
+- A visão privada da fila relaciona o item regulado à decisão SUS já registrada e à quantidade autorizada. Expõe pendência, autorização integral ou parcial, revogação, vigência e ambiguidades. Uma retificação diagnóstica sinaliza necessidade de revisão e preserva o vínculo histórico. A projeção é informativa e não modifica a decisão SUS nem as guardas existentes de produção.
+- Nenhuma tabela nova, regra oficial cadastrada, emissão, transmissão, faturamento, API, interface ou autorização assistencial entre unidades. A homologação e as exigências oficiais específicas continuam pendentes.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram os vínculos, as rejeições de evidência ausente, suspeita e cruzamento de empresa, a projeção pendente, a autorização parcial, a revogação, a retificação, o bloqueio de leitura direta e o rollback. Duas sessões confirmaram o bloqueio de vínculo duplicado com SQLSTATE 23505. Regressões 082a–082d e 083–094, fiscal e inventário passaram. Evidências em `database/tests/095_oncology_apac.sql` com os preâmbulos de 088 e 085. Sem teste HTTP, autenticação real ou emissão oficial. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206085021_liberclick_municipal_oncology_apac`. Fiscal às 08:50:52 UTC com 3/3 controles aprovados. Catálogo com 102 migrações, 344/344 tabelas com RLS, 892 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.841.907 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 439 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próxima subetapa 41.07.10 — Início efetivo do tratamento oncológico**, mediante VERDE específico.
