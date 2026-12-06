@@ -948,3 +948,17 @@ Testes internos em PostgreSQL 17.5 descartável, com PostGIS, Auth mínimo e sem
 **LIBERCLICK-CORE.** Migração `20261206020230_liberclick_municipal_oncology_regulation_queue`. Fiscal às 02:02:49 UTC com 3/3 controles `passed`. Catálogo com 95 migrações, 344/344 tabelas com RLS, 884 FKs, zero restrições não validadas e zero índices inválidos. Zero empresas, eventos oncológicos e inscrições na fila oncológica. Armazenamento de 56.538.803 bytes. Advisors: 253 INFO de RLS sem política, 126 INFO de FKs sem cobertura integral e 434 INFO de índices sem uso observado. Nenhum WARN ou ERROR.
 
 **Próxima subetapa 41.07.03 — Prioridade na regulação oncológica**, mediante VERDE específico.
+
+## Municipal 41.07.03 — Prioridade na regulação oncológica (089)
+
+VERDE executado no LIBERCLICK-CORE e versionado em `main`. SQL em `database/foundation/089_municipal_oncology_regulation_priority.sql`, SHA-256 `6e34137a6b62569cc4d29287b76957e2d8c66ad7bc0015212c79eae6f1b32f1f`. Reutilizados os protocolos e a classificação humana da 058, os marcos da 083, a habilitação da central da 087 e a fila da 088. Nenhuma tabela nova ou edição de migração anterior.
+
+- Os critérios oncológicos configuráveis são vinculados à fase de suspeita ou diagnóstico confirmado. A avaliação humana exige protocolo aprovado e vigente, regulador autorizado, central habilitada e evidência do mesmo caso, paciente, empresa e unidade, vinculada à solicitação. A suspeita depende de marco próprio e a confirmação clínica continua explícita.
+- A visão privada usa a classificação humana vigente para a fase corrente enquanto o caso estiver na fila de espera e a central estiver habilitada. A confirmação retira a classificação por suspeita da ordenação corrente até nova avaliação humana. A classificação anterior permanece no histórico. Classificações genéricas legadas seguem válidas no fluxo de origem e ficam fora da ordenação oncológica.
+- Critérios clínicos reais, prazos, transferências entre unidades e superfícies de operação por API ou interface ficam fora desta entrega. Configuração futura deverá preservar a autonomia do cliente dentro dos perfis e protocolos aprovados.
+
+Testes SQL em PostgreSQL 17.5 descartável, com PostGIS, Auth mínimo e sem pg_cron. Passaram cenários positivos e negativos com empresas fictícias e unidades distintas, vínculo de evidência, fase, vigência, regulador, prioridade corrente, reclassificação, revogação da central, histórico e ausência de leitura direta pelo papel cliente. Duas disputas concorrentes passaram, uma para classificação duplicada e outra para tentativa de classificar suspeita durante confirmação. Regressões SQL 082a–082d e 083–088, inventário e fiscal local passaram. Bateria SQL revertida e ambiente de concorrência removido. Evidências em `database/tests/089_oncology_regulation_priority.sql` e `database/tests/089_oncology_regulation_priority.py`. Não houve teste HTTP ou autenticação real.
+
+**LIBERCLICK-CORE.** Migração `20261206021706_liberclick_municipal_oncology_regulation_priority`. Fiscal às 02:17:36 UTC com 3/3 controles aprovados. Catálogo com 96 migrações, 344/344 tabelas com RLS, 885 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. Zero empresas e zero registros na visão de prioridade. Banco com 56.596.147 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 435 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próxima subetapa 41.07.04 — Prazos da regulação oncológica**, mediante VERDE específico.
