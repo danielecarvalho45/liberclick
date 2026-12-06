@@ -3,6 +3,9 @@
 ## Escopo obrigatório
 Este repositório é exclusivamente LIBERCLICK. Trabalhe apenas em danielecarvalho45/liberclick e nos ambientes LIBERCLICK explicitamente verificados. Proibida qualquer escrita, manutenção, deploy, conexão operacional ou transferência de dados do CAPO. Em caso de dúvida ou divergência, interrompa a operação.
 
+## Consulta obrigatória das regras supremas
+Todos os chats e agentes de trabalho, atuais e futuros, inclusive ChatGPT e Codex, devem consultar antes de qualquer tarefa o capítulo [Regras supremas de construção do banco de dados](LIBERCLICK_DOCUMENTO_MESTRE.md#regras-supremas-de-construcao-do-banco-de-dados), com as 95 regras consolidadas, além de ler integralmente o Documento Mestre e este AGENTS.md. Cumprir a continuidade ininterrupta, a proibição de regressão de comportamento e o reaproveitamento modular. Não solicitar novamente VERDE comprovadamente válido para o mesmo escopo. Não interromper voluntariamente para relatórios intermediários; concluir as etapas executáveis e apresentar relatório consolidado, respeitando impedimentos reais e controles de segurança. A consulta não concede autorização para novos escopos.
+
 ## Antes de escrever
 Leia LIBERCLICK_DOCUMENTO_MESTRE.md. Confirme repositório, branch, projeto de banco e destino de publicação com metadados reais. Exija VERDE específico da fundadora para o escopo. Não use autorizações de outros projetos. Não copie código sem autorização patrimonial verificada. Não contratar serviços pagos sem autorização.
 
