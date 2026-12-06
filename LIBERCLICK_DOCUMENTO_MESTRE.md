@@ -1130,3 +1130,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206092054_liberclick_municipal_oncology_facility_designations`. Fiscal às 09:21:21 UTC com 3/3 controles aprovados. Catálogo com 108 migrações, 345/345 tabelas com RLS, 899 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. Zero habilitações registradas. Banco com 57.489.075 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 446 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próximo bloco 41.09 — APAC oncológica**, mediante VERDE específico e preservação do vínculo regulatório já implantado na migração 095.
+
+## Municipal 41.09 — APAC oncológica (102)
+
+SQL em `database/foundation/102_municipal_oncology_apac_dossier.sql`, SHA-256 `36685919e6e2be03f610d725d66e8a7aa246a5582c90d4163fccf43938050e05`.
+
+- O dossiê privado reutiliza a APAC já vinculada ao diagnóstico oncológico na 095, os itens da 067 e os requisitos, versões e decisões documentais da 068. Apresenta os requisitos registrados e quantos têm sua versão mais recente aceita. Sem requisitos cadastrados, a situação é indicada explicitamente.
+- O vínculo opcional ao ato UNACON/CACON da 101 exige o estabelecimento local do próprio pedido, na mesma empresa e unidade, com validade na solicitação, na data registrada do vínculo e na gravação. Encerramento posterior ou inativação torna a evidência passível de revisão sem apagar o vínculo. Os registros anteriores sem ato referenciado preservam seu funcionamento e aparecem com essa condição.
+- A situação documental é consultiva. A decisão SUS continua na trilha existente e aparece na projeção da 095. Nenhuma tabela nova, exigência normativa cadastrada, mudança nas guardas de produção, emissão, transmissão, faturamento, verificação oficial, interface ou operação entre unidades.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram vínculo local, empresa ou unidade divergente rejeitada, fluxo prévio sem vínculo, requisito registrado, devolução, nova versão, aceite, encerramento com revisão, ausência de alteração de decisão SUS, acesso direto negado e rollback. Duas sessões confirmaram que o encerramento da habilitação bloqueia um vínculo novo concorrente. Regressões 082a–082d e 083–101, inventário e fiscal local passaram. Evidências em `database/tests/102_oncology_apac_dossier.sql`, com preâmbulos de 088, 085 e 095. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206092513_liberclick_municipal_oncology_apac_dossier`. Fiscal às 09:25:46 UTC com 3/3 controles aprovados. Catálogo com 109 migrações, 345/345 tabelas com RLS, 900 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero dossiês no projeto oficial. Banco com 57.530.035 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 447 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próximo bloco 41.10 — Quimioterapia**, mediante VERDE específico.
