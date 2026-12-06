@@ -1102,3 +1102,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206091008_liberclick_municipal_oncology_regulation_audit`. Fiscal às 09:10:43 UTC com 3/3 controles aprovados. Catálogo com 106 migrações, 344/344 tabelas com RLS, 894 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A consulta sem escopo retornou zero linhas. Banco com 57.013.939 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 441 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próxima subetapa 41.07.14 — Indicadores da regulação oncológica**, mediante VERDE específico.
+
+## Municipal 41.07.14 — Indicadores da regulação oncológica (100)
+
+SQL em `database/foundation/100_municipal_oncology_regulation_indicators.sql`, SHA-256 `97bf00cfd7d9c302cfb91432d974bb30f8734e8123200000c6fabefef5795b75`.
+
+- Função privada de leitura com 19 indicadores operacionais correntes derivados das fontes existentes. Empresa e unidade são obrigatórias, com filtro opcional por central da própria unidade. Escopo válido sem registros retorna contagens zeradas. Escopo inexistente ou cruzado não retorna linhas.
+- O resultado informa a unidade de contagem. Inclui solicitações registradas, entradas por situação e fase, casos ativos e acompanhamento do início do tratamento, prioridades pendentes, prazos diagnósticos operacionais, alertas de APAC e referências externas, e tarefas abertas ou sem responsável corrente. Casos e alertas compartilhados são contados uma vez no escopo consultado e não devem ser somados entre centrais. Casos ativos têm ao menos uma entrada em espera ou com central indisponível.
+- As contagens refletem o estado atual e os registros acumulados indicados em cada métrica. Séries históricas, painel, API, exportação, comparação entre empresas e aferição dos prazos legais continuam fora da entrega. Nenhuma tabela nova, automação ou deploy.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram unidade vazia, isolamento entre empresas, unidades e centrais, duas entradas do mesmo caso, prioridade pendente, transição de suspeita para confirmação, início pendente, navegação, retirada, encerramento, ausência de execução pelo papel cliente e rollback. Regressões 082a–082d e 083–099, fiscal local e inventário passaram. Evidências em `database/tests/100_oncology_regulation_indicators.sql`, com preâmbulos de 088, 086 e 098. Sem nova escrita concorrente, teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206091513_liberclick_municipal_oncology_regulation_indicators`. Fiscal às 09:15:46 UTC com 3/3 controles aprovados. Catálogo com 107 migrações, 344/344 tabelas com RLS, 894 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A consulta sem escopo retornou zero linhas. Banco com 57.022.131 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 441 índices sem uso observado. Zero WARN ou ERROR.
+
+O roteiro geral menciona a faixa 41.07.01–15, mas enumera 14 temas e não descreve um escopo próprio para 41.07.15. O próximo bloco nomeado é **41.08 — UNACON/CACON**, mediante VERDE específico. Qualquer escopo adicional na 41.07 depende de definição expressa.
