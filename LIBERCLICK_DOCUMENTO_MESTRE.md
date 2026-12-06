@@ -134,6 +134,8 @@ A proteção, integridade e continuidade operacional do CAPO prevalecem sobre qu
 
 **Sequência obrigatória:** VERDE → leitura e diagnóstico → verificação de reutilização → construção SQL → versionamento → aplicação no Supabase → testes internos → fiscal e auditoria → atualização do GitHub e Documento Mestre → relatório final. Comunicações breves de progresso não encerram nem suspendem a execução. A homologação operacional exige aprovação expressa da proprietária, em etapa própria.
 
+**Gestão Municipal em pausa por decisão da proprietária em 06/12/2026.** Consulte o [registro da pausa e o ponto de retomada](#gestão-municipal--pausa-e-ponto-de-retomada--06122026).
+
 ## Identidade e propósito
 LIBERCLICK Admin é o primeiro produto da plataforma modular de gestão empresarial. Tudo se resolve com um click. Inteligência para organizar. Tecnologia para simplificar. Inclusão para transformar. Liberdade para viver.
 
@@ -1348,3 +1350,13 @@ A aplicação é estrutural. Os testes funcionais com duas empresas fictícias f
 ## LIBERCLICK Admin — Bloco 02 — Integração comercial por RPC — 06/12/2026
 
 VERDE executado. Migração `20261206134302_liberclick_admin_002_contract_rpc` aplicada ao LIBERCLICK-CORE, SQL `database/admin/002_contract_rpc.sql`, commit `7a408458d86e69da8b39407e1b7c70f93d1f58c9`. RPCs públicos invocadores `admin_register_contract` e `admin_publish_license` reutilizam integralmente as funções privadas existentes de contratação e licenciamento 082c, mantendo autorização de proprietária com AAL2, vigência, revisão esperada, escopo e auditoria. Nenhuma tabela nova ou mudança nas funções centrais. Teste SQL transacional em `database/admin/tests/002_contract_rpc.sql`, commit `0d49f7cbaafde5f6a94e88cd10cf5f9d5d8f500e`: ativação, isolamento entre duas empresas fictícias, redução, rejeição de revisão obsoleta e chamada sem identidade aprovados; rollback e zero empresas confirmados. Claims simuladas, sem teste HTTP ou login real. Fiscal 3/3 aprovado: 345 tabelas com RLS e sem violações nos controles de catálogo. Advisors: [[{"name":"rls_enabled_no_policy","level":"INFO","count":254}],[{"name":"unindexed_foreign_keys","level":"INFO","count":128},{"name":"unused_index","level":"INFO","count":464}]]. Não houve alteração nas tabelas municipais ou CAPO por esta execução. Configuração inicial/provisionamento do gestor e da empresa não implementados nesta migração; permanecem pendentes no bloco 02. Testes funcionais de interface ficam para o demonstrativo, conforme decisão da proprietária. Não declarar homologação operacional ou regressão integral testada.
+
+## Gestão Municipal — pausa e ponto de retomada — 06/12/2026
+
+Por decisão da proprietária, o desenvolvimento do produto Gestão Municipal fica pausado até nova orientação expressa. A pausa abrange novas construções, migrações, ativações, integrações e testes do produto municipal. O registro da pausa é documental.
+
+A etapa 01 da oncologia municipal simplificada parou após a aplicação estrutural da migração `20261206133908_liberclick_municipal_oncology_consultation_flow` no LIBERCLICK-CORE, com os arquivos 112–115 versionados e a área privada de anexos protegida por políticas de acesso vinculadas à solicitação. A conferência documental cabe ao administrativo autorizado. A decisão regulatória, a prioridade, a especialidade e a liberação para agendamento cabem ao médico regulador. O fiscal de integridade aprovou os três controles após a aplicação. A homologação operacional segue pendente. [Implementação](https://github.com/danielecarvalho45/liberclick/commit/d4a61e87e695c7bf70ad15a4975091b7dd1f35c2) · [Registro da aplicação](https://github.com/danielecarvalho45/liberclick/commit/0c9f83da3e0c07ab52aaf9ae27089a5058958c9b)
+
+Durante a pausa, preservar as migrações, os registros, o histórico, as estruturas compartilhadas, a área privada de anexos e seus controles de acesso. Manter o isolamento por empresa e unidade e as autorizações explícitas de compartilhamento. A pausa não autoriza exclusão, reversão de migrações, ampliação de permissões ou mudanças em capacidades compartilhadas com outros produtos.
+
+Ao retomar, começar pelas pendências da etapa 01: testar envio e leitura de anexos com usuários autenticados em ambiente de homologação com dados fictícios, testar operações simultâneas nas novas interfaces de acesso ao banco e validar o fluxo com protocolo aprovado, perfis autorizados e oferta de prestador. A homologação operacional depende da aprovação expressa da proprietária. As etapas 02 e 03 ficam reservadas para decisão futura, sem avanço automático.
