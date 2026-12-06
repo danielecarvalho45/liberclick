@@ -1242,3 +1242,17 @@ Testes SQL em PostgreSQL 17 descartável, com PostGIS, Auth mínimo e sem pg_cro
 **LIBERCLICK-CORE.** Migração `20261206104450_liberclick_municipal_oncology_case_team`. Fiscal às 10:45:24 UTC com 3/3 controles aprovados. Catálogo com 116 migrações, 345/345 tabelas com RLS, 920 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero membros no projeto oficial. Banco com 58.193.587 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 460 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próximo bloco 41.17 — Apoio oncológico**, mediante VERDE específico.
+
+## Municipal 41.17 — Apoio oncológico (110)
+
+SQL em `database/foundation/110_municipal_oncology_support.sql`, SHA-256 `1cde1a888997e1196f6429819d1e2acb42ca240f9f919675d0b274f349ba1b21`.
+
+- Registra a necessidade de apoio na tarefa de navegação do caso. Reutiliza a navegação da 086, a fila opcional da 098, o catálogo de serviços da 041 e a documentação clínica da 082d. Exige navegador ativo, serviço habilitado na unidade e nota clínica vigente do mesmo paciente, empresa e unidade.
+- O bloqueio do caso impede tarefas abertas duplicadas para a mesma evidência e serviço. A conclusão usa os eventos existentes e permanece disponível após a desativação do serviço. A visão privada preserva o histórico e sinaliza a necessidade de revisão quando a evidência é retificada.
+- Nenhuma tabela nova. A etapa documenta a necessidade e seu acompanhamento. Agendamento, notificações, comprovação da prestação do serviço, acesso por API e operações entre unidades ficam fora desta entrega.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias cobriram escopo entre empresas e unidades, evidência clínica, fila opcional, duplicidade, retificação, desativação e conclusão, bloqueio de leitura direta e rollback. A disputa de duas sessões para a mesma necessidade e serviço deixou uma única tarefa. Regressões 082a–082d e 083–109, inventário e fiscal local passaram. Evidências em `database/tests/110_oncology_support.sql`. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206105736_liberclick_municipal_oncology_support`. Fiscal às 10:57:54 UTC com 3/3 controles aprovados. Catálogo com 117 migrações, 345/345 tabelas com RLS, 922 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero tarefas de apoio no projeto oficial. Banco com 58.259.123 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 462 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próximo bloco 41.18 — Psico-oncologia**, mediante VERDE específico.
