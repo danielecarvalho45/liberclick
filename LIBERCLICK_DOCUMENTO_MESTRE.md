@@ -1200,3 +1200,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206102918_liberclick_municipal_oncology_systemic_therapy`. Fiscal às 10:29:53 UTC com 3/3 controles aprovados. Catálogo com 113 migrações, 345/345 tabelas com RLS, 912 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero ordens no projeto oficial. Banco com 57.964.211 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 453 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próximo bloco 41.14 — Farmácia oncológica**, mediante VERDE específico.
+
+## Municipal 41.14 — Farmácia oncológica (107)
+
+SQL em `database/foundation/107_municipal_oncology_pharmacy.sql`, SHA-256 `11819ab1b79799686b4828d497d7ce89f7a047dcfb18db87e1fd3d76553cbdae`.
+
+- O histórico oncológico vincula uma prescrição emitida da farmácia da 026 ao caso e ao diagnóstico vigente. A guarda exige o mesmo paciente, empresa e unidade. A ordem terapêutica é opcional para permitir acompanhamento de prescrições de suporte. Quando vinculada, exige o mesmo contexto assistencial e o mesmo diagnóstico. A prescrição só pode ser vinculada uma vez.
+- A visão privada acompanha a quantidade prescrita e o total dispensado por item a partir dos registros canônicos da farmácia. Expõe pendência, dispensação parcial ou integral e necessidade de rever o vínculo quando a evidência diagnóstica ou o contexto se tornam incompatíveis. Dispensa registrada não comprova administração nem abre automaticamente o marco de início da 096.
+- Nenhuma tabela nova, medicamento real, cálculo de dose, regra de manipulação, movimento de estoque, mudança de prescrição, operação entre unidades, interface ou API. A entrega reaproveita as guardas de dispensação da 038 e não altera sua operação.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram vínculo com e sem ordem, rascunho rejeitado, diagnóstico e prescrição cruzados rejeitados, contexto divergente, dispensação parcial e integral, estoque preservado, ausência de início automático, negação de acesso direto e rollback. Duas sessões confirmaram o bloqueio de vínculo duplicado da mesma prescrição. Regressões 082a–082d e 083–106, fiscal local e inventário passaram. Evidências em `database/tests/107_oncology_pharmacy.sql`, com preâmbulos de 088, 085, 096 e 106. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206103430_liberclick_municipal_oncology_pharmacy`. Fiscal às 10:35:03 UTC com 3/3 controles aprovados. Catálogo com 114 migrações, 345/345 tabelas com RLS, 914 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero prescrições no projeto oficial. Banco com 58.037.939 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 455 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próximo bloco 41.15 — Exames oncológicos**, mediante VERDE específico.
