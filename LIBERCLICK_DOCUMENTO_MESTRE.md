@@ -1214,3 +1214,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206103430_liberclick_municipal_oncology_pharmacy`. Fiscal às 10:35:03 UTC com 3/3 controles aprovados. Catálogo com 114 migrações, 345/345 tabelas com RLS, 914 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero prescrições no projeto oficial. Banco com 58.037.939 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 455 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próximo bloco 41.15 — Exames oncológicos**, mediante VERDE específico.
+
+## Municipal 41.15 — Exames oncológicos (108)
+
+SQL em `database/foundation/108_municipal_oncology_exams.sql`, SHA-256 `760d900198953fab3c78c75865a79893216b9a15277f0ff0b479faa881d6e7e9`.
+
+- O evento de exame da 083 recebe a finalidade opcional de investigação, estadiamento, monitoramento terapêutico ou seguimento. As três últimas exigem vínculo com classificação diagnóstica vigente do mesmo caso, paciente, empresa e unidade. Itens legados continuam sem finalidade presumida. A finalidade é declarada e não define indicação ou periodicidade clínica.
+- A visão privada reutiliza laboratório, imagem e a verificação de laudo vigente da 083. Mostra quantos laudos qualificados estão vinculados ou aguardam vínculo e quantas pendências relacionadas ao exame permanecem abertas. Uma versão validada que substitui o laudo anterior exige novo vínculo explícito. A retificação do diagnóstico sinaliza revisão e mantém a trilha.
+- Nenhuma tabela nova, duplicação de pedido ou laudo, interpretação de resultados, diagnóstico automático, alteração de critérios dos prazos legais, fluxo de patologia externa, operação entre unidades, API ou interface.
+
+Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram imagem legada, pedido laboratorial de monitoramento, rejeição de escopo cruzado e classificação inadequada, laudo validado ainda sem vínculo, vínculo explícito, resolução de pendência, superação de laudo de imagem, retificação diagnóstica, negação de leitura direta e rollback. Duas sessões confirmaram o bloqueio da vinculação duplicada do exame no mesmo caso. Regressões 082a–082d e 083–107, inventário e fiscal local passaram. Evidências em `database/tests/108_oncology_exams.sql`, com preâmbulos de 088 e 085. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206103931_liberclick_municipal_oncology_exams`. Fiscal às 10:40:02 UTC com 3/3 controles aprovados. Catálogo com 115 migrações, 345/345 tabelas com RLS, 915 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero exames no projeto oficial. Banco com 58.095.283 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 456 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próximo bloco 41.16 — Equipe oncológica**, mediante VERDE específico.
