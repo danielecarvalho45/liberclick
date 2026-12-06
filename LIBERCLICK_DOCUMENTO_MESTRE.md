@@ -962,3 +962,17 @@ Testes SQL em PostgreSQL 17.5 descartável, com PostGIS, Auth mínimo e sem pg_c
 **LIBERCLICK-CORE.** Migração `20261206021706_liberclick_municipal_oncology_regulation_priority`. Fiscal às 02:17:36 UTC com 3/3 controles aprovados. Catálogo com 96 migrações, 344/344 tabelas com RLS, 885 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. Zero empresas e zero registros na visão de prioridade. Banco com 56.596.147 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 435 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próxima subetapa 41.07.04 — Prazos da regulação oncológica**, mediante VERDE específico.
+
+## Municipal 41.07.04 — Prazos da regulação oncológica (090)
+
+A migração `20261206024459_liberclick_municipal_oncology_regulation_deadlines` foi aplicada no LIBERCLICK-CORE. SQL em `database/foundation/090_municipal_oncology_regulation_deadlines.sql`, SHA-256 `f5239f0d8293315f31d6f55c785d027f06d04213149c3c10da7e2026b207dac2`.
+
+- A visão privada integra a fila da 088 ao prazo diagnóstico operacional da 084. Reutiliza marco inicial, regra versionada, vencimento, evidência e status do mesmo caso, empresa e unidade. A admissão e a retirada da fila preservam o relógio e a trilha clínica. Ausência de prazo registrado é explícita. A prioridade humana da 089 e os prazos administrativos da 058 seguem seus fluxos.
+- A entrega não ativa os prazos legais. Para os 30 dias, faltam o registro estruturado da solicitação médica fundamentada, da hipótese principal de neoplasia maligna e a comprovação dos exames necessários realizados. Para os 60 dias, faltam a proveniência do diagnóstico em laudo patológico, a evidência do início efetivo do tratamento e o tratamento de prazo menor documentado quando aplicável. O registro de confirmação da 083, por si só, não abre esse prazo. Base normativa consultada no [art. 2º da Lei nº 12.732/2012](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12732.htm).
+- Nenhuma nova tabela, regra real, autorização entre unidades, escrita operacional, API, interface ou alerta automático. Futura configuração autorizada segue a regra de autonomia do cliente.
+
+Testes internos em PostgreSQL 17 com PostGIS e Auth mínimo, sem pg_cron. Duas empresas fictícias validaram ausência de prazo, associação ao registro canônico, separação entre empresas, confirmação sem inferência de tratamento, retirada com histórico, acesso direto negado ao papel cliente e rollback. Regressões 082a–082d e 083–089, inventário e fiscal local passaram. A visão é de leitura e reutiliza os controles de escrita existentes. Não houve nova prova concorrente, teste HTTP ou autenticação real. Evidências em `database/tests/090_oncology_regulation_deadlines.sql`, executado com o preâmbulo da bateria 088. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Fiscal às 02:45:31 UTC com 3/3 controles aprovados. Catálogo com 97 migrações, 344/344 tabelas com RLS, 885 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.620.723 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 435 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próxima subetapa 41.07.05 — Regulação de biópsias**, mediante VERDE específico.
