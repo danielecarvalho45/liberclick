@@ -1046,3 +1046,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206085021_liberclick_municipal_oncology_apac`. Fiscal às 08:50:52 UTC com 3/3 controles aprovados. Catálogo com 102 migrações, 344/344 tabelas com RLS, 892 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.841.907 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 439 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próxima subetapa 41.07.10 — Início efetivo do tratamento oncológico**, mediante VERDE específico.
+
+## Municipal 41.07.10 — Início efetivo do tratamento oncológico (096)
+
+SQL em `database/foundation/096_municipal_oncology_treatment_start.sql`, SHA-256 `002793ac25465b582d17705616774c1abd3f39d4b09dd35d7dac654690cfc033`.
+
+- O evento explícito de início reutiliza o caso e diagnóstico das 081, 083 e 085, a execução e a ordem da 025 e o prontuário das 022, 023 e 082d. Requer diagnóstico confirmado e classificação vigente, execução com resultado realizado, procedimento classificado no catálogo como terapêutico oncológico, ordem sem cancelamento e anotação do profissional vinculada ao mesmo atendimento concluído. A data é obtida da execução. A entrada preserva a unidade, o paciente e a empresa.
+- A visão privada sinaliza ausência de confirmação, início pendente, início documentado ou evidência em revisão. Retificação clínica ou alteração das evidências verificadas pode exigir revisão, preservando o marco original. Um caso tem um único marco e uma execução não pode ser usada para dois marcos. Reconciliação do marco já registrado permanece pendente de fluxo próprio.
+- O catálogo permanece sem procedimentos terapêuticos configurados pela migração. Biópsias são excluídas como comprovação. Agendamentos, referências e APAC permanecem trilhas distintas. O marco atende a execução em atendimento concluído da mesma unidade. Evidência externa, admissão hospitalar sem esse vínculo, tratamento fora da unidade e prazo legal de 60 dias continuam pendentes. Nenhuma nova tabela, API, alerta, deploy, transmissão ou homologação operacional.
+
+Testes SQL em PostgreSQL 17 descartável, com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram registro explícito, horário proveniente da execução, separação entre empresas e unidades, bloqueio de execução parcial ou sem classificação terapêutica, duplicidade, retificação com histórico, leitura direta negada e rollback. Duas sessões confirmaram o bloqueio de duplicidade com SQLSTATE 23505. Regressões 082a–082d e 083–095, inventário e fiscal local passaram. Evidências em `database/tests/096_oncology_treatment_start.sql`, com os preâmbulos de 088 e 085. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206085516_liberclick_municipal_oncology_treatment_start`. Fiscal às 08:55:44 UTC com 3/3 controles aprovados. Catálogo com 103 migrações, 344/344 tabelas com RLS, 893 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero linhas no projeto oficial. Banco com 56.932.019 bytes. Advisors em nível INFO, com 253 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 440 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próxima subetapa 41.07.11 — Alertas da regulação oncológica**, mediante VERDE específico.
