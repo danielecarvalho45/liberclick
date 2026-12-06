@@ -1228,3 +1228,17 @@ Testes SQL em PostgreSQL 17 descartável com PostGIS, Auth mínimo e sem pg_cron
 **LIBERCLICK-CORE.** Migração `20261206103931_liberclick_municipal_oncology_exams`. Fiscal às 10:40:02 UTC com 3/3 controles aprovados. Catálogo com 115 migrações, 345/345 tabelas com RLS, 915 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero exames no projeto oficial. Banco com 58.095.283 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 456 índices sem uso observado. Zero WARN ou ERROR.
 
 **Próximo bloco 41.16 — Equipe oncológica**, mediante VERDE específico.
+
+## Municipal 41.16 — Equipe oncológica (109)
+
+SQL em `database/foundation/109_municipal_oncology_case_team.sql`, SHA-256 `c07d4b16bd865d2d7c6bea51df420f8cb4be26cd2509fb32f5282cbafbefcbe2`.
+
+- A equipe do caso é registrada nos eventos existentes, após o marco de suspeita da 083. Reutiliza profissionais, vínculos por unidade, categorias, especialidades verificadas e, opcionalmente, a atribuição assistencial da 020. Exige profissional ativo da mesma unidade e categoria ativa. Uma especialidade informada precisa estar verificada. A atribuição assistencial opcional precisa pertencer ao mesmo profissional e paciente.
+- Designação e desligamento preservam o histórico e permitem nova designação posterior. O bloqueio do caso serializa as escritas e impede duas designações abertas para o mesmo profissional e categoria. A visão privada sinaliza encerramento do caso, desvinculação, necessidade de revisão profissional e situação do vínculo assistencial.
+- Pertencer à equipe registra responsabilidade documental e não concede acesso ao prontuário. Permissões, licenciamento, navegação da 086 e atribuições assistenciais existentes seguem seus próprios controles. Nenhuma tabela nova, automação de papéis, abertura entre unidades, API ou interface.
+
+Testes SQL em PostgreSQL 17 descartável, com PostGIS, Auth mínimo e sem pg_cron. Duas empresas fictícias validaram especialista verificado, vínculo de outra unidade rejeitado, desligamento cruzado rejeitado, designação, desativação do profissional, revogação da atribuição assistencial, nova designação, encerramento do caso, leitura direta negada e rollback. Duas sessões confirmaram o bloqueio da designação concorrente duplicada. Regressões 082a–082d e 083–108, fiscal local e inventário passaram. Evidências em `database/tests/109_oncology_case_team.sql`, com preâmbulo da 088. Sem teste HTTP ou autenticação real. Ambiente descartável removido.
+
+**LIBERCLICK-CORE.** Migração `20261206104450_liberclick_municipal_oncology_case_team`. Fiscal às 10:45:24 UTC com 3/3 controles aprovados. Catálogo com 116 migrações, 345/345 tabelas com RLS, 920 chaves estrangeiras, zero restrições não validadas e zero índices inválidos. A visão retornou zero membros no projeto oficial. Banco com 58.193.587 bytes. Advisors em nível INFO, com 254 tabelas com RLS sem política, 126 chaves estrangeiras sem cobertura integral de índice e 460 índices sem uso observado. Zero WARN ou ERROR.
+
+**Próximo bloco 41.17 — Apoio oncológico**, mediante VERDE específico.
