@@ -1,0 +1,81 @@
+-- Admin 06b: consistência de oferta e encaminhamentos internos.
+create or replace function lc_private.admin_offer_create(p_company uuid,p_branch uuid,p_entry uuid,p_service uuid,p_expires timestamptz) returns uuid language plpgsql security definer set search_path='' as $$ declare e public.queue_entries%rowtype; q public.service_queues%rowtype; v_id uuid;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ select * into e from public.queue_entries where company_id=p_company and branch_id=p_branch and id=p_entry and status in ('waiting','in_progress');
+ if not found then raise exception 'Entrada indisponível' using errcode='42501'; end if;
+ select * into q from public.service_queues where company_id=p_company and branch_id=p_branch and id=e.queue_id and active;
+ if not found or (q.service_id is not null and q.service_id is distinct from p_service) or p_expires is null or not isfinite(p_expires) or p_expires<=statement_timestamp() then raise exception 'Oferta inválida' using errcode='22023'; end if;
+ if not exists(select 1 from public.branch_services b join public.services s on (s.company_id,s.id)=(b.company_id,b.service_id) where b.company_id=p_company and b.branch_id=p_branch and b.service_id=p_service and b.active and s.active) or not exists(select 1 from public.customer_branches b join public.customers c on (c.company_id,c.id)=(b.company_id,b.customer_id) where b.company_id=p_company and b.branch_id=p_branch and b.customer_id=e.customer_id and b.active and c.active) then raise exception 'Cliente ou serviço indisponível' using errcode='23514'; end if;
+ if exists(select 1 from public.service_offers where company_id=p_company and branch_id=p_branch and (entry_id=p_entry or (customer_id=e.customer_id and service_id=p_service)) and (status='pending' or (status='accepted' and appointment_id is null))) then raise exception 'Oferta pendente duplicada' using errcode='23505'; end if;
+ insert into public.service_offers(company_id,branch_id,customer_id,entry_id,service_id,expires_at) values(p_company,p_branch,e.customer_id,p_entry,p_service,p_expires) returning id into v_id;
+ update public.queue_entries set status='in_progress',next_action_at=p_expires where id=p_entry;
+ insert into public.queue_events(company_id,branch_id,entry_id,actor_id,event_code,reason) values(p_company,p_branch,p_entry,auth.uid(),'offer_created',v_id::text);
+ return v_id;
+end $$;
+create or replace function lc_private.admin_queue_transition(p_company uuid,p_branch uuid,p_entry uuid,p_expected text,p_next text,p_reason text) returns void language plpgsql security definer set search_path='' as $$ begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ if p_expected is null or p_next is null or not ((p_expected='waiting' and p_next in ('in_progress','resolved','cancelled')) or (p_expected='in_progress' and p_next in ('waiting','resolved','cancelled'))) or nullif(btrim(p_reason),'') is null then raise exception 'Transição ou justificativa inválida' using errcode='22023'; end if;
+ if p_next in ('resolved','cancelled') and exists(select 1 from public.service_offers where company_id=p_company and branch_id=p_branch and entry_id=p_entry and (status='pending' or (status='accepted' and appointment_id is null))) then raise exception 'Oferta pendente' using errcode='23514'; end if;
+ update public.queue_entries set status=p_next,closed_at=case when p_next in ('resolved','cancelled') then statement_timestamp() else null end where company_id=p_company and branch_id=p_branch and id=p_entry and status=p_expected;
+ if not found then raise exception 'Entrada indisponível ou estado divergente' using errcode='23514'; end if;
+ insert into public.queue_events(company_id,branch_id,entry_id,actor_id,event_code,reason) values(p_company,p_branch,p_entry,auth.uid(),p_next,btrim(p_reason));
+end $$;
+create or replace function lc_private.admin_queue_transfer(p_company uuid,p_branch uuid,p_entry uuid,p_target uuid,p_reason text,p_due timestamptz) returns uuid language plpgsql security definer set search_path='' as $$ declare e public.queue_entries%rowtype; q public.service_queues%rowtype; t public.service_queues%rowtype; v_id uuid;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ select * into e from public.queue_entries where company_id=p_company and branch_id=p_branch and id=p_entry and status in ('waiting','in_progress');
+ if not found then raise exception 'Entrada indisponível' using errcode='42501'; end if;
+ select * into q from public.service_queues where company_id=p_company and branch_id=p_branch and id=e.queue_id;
+ select * into t from public.service_queues where company_id=p_company and branch_id=p_branch and id=p_target and active;
+ if not found or t.id=q.id or t.service_id is distinct from q.service_id or nullif(btrim(p_reason),'') is null then raise exception 'Destino incompatível' using errcode='23514'; end if;
+ if exists(select 1 from public.service_offers where company_id=p_company and branch_id=p_branch and entry_id=p_entry and (status='pending' or (status='accepted' and appointment_id is null))) then raise exception 'Oferta pendente' using errcode='23514'; end if;
+ v_id:=lc_private.admin_queue_enter(p_company,p_branch,p_target,e.customer_id,e.priority,p_due);
+ update public.queue_entries set status='transferred',closed_at=statement_timestamp() where id=p_entry;
+ insert into public.queue_events(company_id,branch_id,entry_id,actor_id,event_code,reason) values(p_company,p_branch,p_entry,auth.uid(),'transferred',btrim(p_reason)),(p_company,p_branch,v_id,auth.uid(),'received_transfer',btrim(p_reason));
+ return v_id;
+end $$;
+create function lc_private.admin_offer_cancel_accepted(p_company uuid,p_branch uuid,p_offer uuid,p_reason text) returns void language plpgsql security definer set search_path='' as $$ declare o public.service_offers%rowtype;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ if nullif(btrim(p_reason),'') is null then raise exception 'Justificativa obrigatória' using errcode='22023'; end if;
+ select * into o from public.service_offers where company_id=p_company and branch_id=p_branch and id=p_offer and status='accepted' and appointment_id is null and entry_id is not null;
+ if not found or not exists(select 1 from public.queue_events where company_id=p_company and branch_id=p_branch and entry_id=o.entry_id and event_code='offer_created' and reason=o.id::text) then raise exception 'Oferta indisponível' using errcode='42501'; end if;
+ update public.service_offers set status='cancelled' where id=o.id;
+ insert into public.queue_events(company_id,branch_id,entry_id,actor_id,event_code,reason) values(p_company,p_branch,o.entry_id,auth.uid(),'accepted_offer_cancelled',btrim(p_reason));
+end $$;
+revoke all on function lc_private.admin_offer_cancel_accepted(uuid,uuid,uuid,text) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_offer_cancel_accepted(uuid,uuid,uuid,text) to authenticated;
+create function public.admin_offer_cancel_accepted(p_company uuid,p_branch uuid,p_offer uuid,p_reason text) returns void language sql security invoker set search_path='' as $$ select lc_private.admin_offer_cancel_accepted(p_company,p_branch,p_offer,p_reason) $$;
+revoke all on function public.admin_offer_cancel_accepted(uuid,uuid,uuid,text) from public,anon,authenticated,service_role;
+grant execute on function public.admin_offer_cancel_accepted(uuid,uuid,uuid,text) to authenticated;
+create function lc_private.admin_referral_create(p_company uuid,p_branch uuid,p_customer uuid,p_request uuid,p_service uuid,p_description text) returns uuid language plpgsql security definer set search_path='' as $$ declare v_id uuid;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ if p_request is null or p_service is null then raise exception 'Solicitação e serviço interno obrigatórios' using errcode='22023'; end if;
+ if not exists(select 1 from public.internal_requests where company_id=p_company and branch_id=p_branch and id=p_request and customer_id=p_customer and request_type like 'admin.%' and status in ('open','accepted','in_progress') and (requested_by=auth.uid() or assigned_to=auth.uid())) then raise exception 'Solicitação incompatível' using errcode='42501'; end if;
+ if not exists(select 1 from public.branch_services b join public.services s on (s.company_id,s.id)=(b.company_id,b.service_id) where b.company_id=p_company and b.branch_id=p_branch and b.service_id=p_service and b.active and s.active) or not exists(select 1 from public.customer_branches b join public.customers c on (c.company_id,c.id)=(b.company_id,b.customer_id) where b.company_id=p_company and b.branch_id=p_branch and b.customer_id=p_customer and b.active and c.active) then raise exception 'Cliente ou serviço indisponível' using errcode='23514'; end if;
+ if exists(select 1 from public.service_referrals where company_id=p_company and branch_id=p_branch and customer_id=p_customer and target_service_id=p_service and status in ('open','in_progress')) then raise exception 'Encaminhamento ativo duplicado' using errcode='23505'; end if;
+ insert into public.service_referrals(company_id,branch_id,customer_id,request_id,target_service_id,target_description) values(p_company,p_branch,p_customer,p_request,p_service,nullif(btrim(p_description),'')) returning id into v_id;
+ insert into public.request_events(company_id,branch_id,request_id,actor_id,event_code,reason) values(p_company,p_branch,p_request,auth.uid(),'referral_created',v_id::text);
+ return v_id;
+end $$;
+revoke all on function lc_private.admin_referral_create(uuid,uuid,uuid,uuid,uuid,text) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_referral_create(uuid,uuid,uuid,uuid,uuid,text) to authenticated;
+create function public.admin_referral_create(p_company uuid,p_branch uuid,p_customer uuid,p_request uuid,p_service uuid,p_description text) returns uuid language sql security invoker set search_path='' as $$ select lc_private.admin_referral_create(p_company,p_branch,p_customer,p_request,p_service,p_description) $$;
+revoke all on function public.admin_referral_create(uuid,uuid,uuid,uuid,uuid,text) from public,anon,authenticated,service_role;
+grant execute on function public.admin_referral_create(uuid,uuid,uuid,uuid,uuid,text) to authenticated;
+create function lc_private.admin_referral_transition(p_company uuid,p_branch uuid,p_referral uuid,p_expected text,p_next text,p_reason text) returns void language plpgsql security definer set search_path='' as $$ declare r public.service_referrals%rowtype;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ if p_expected is null or p_next is null or nullif(btrim(p_reason),'') is null or not ((p_expected='open' and p_next in ('in_progress','cancelled')) or (p_expected='in_progress' and p_next in ('completed','cancelled'))) then raise exception 'Transição inválida' using errcode='22023'; end if;
+ select * into r from public.service_referrals where company_id=p_company and branch_id=p_branch and id=p_referral and status=p_expected;
+ if not found or not exists(select 1 from public.internal_requests q where q.company_id=p_company and q.branch_id=p_branch and q.id=r.request_id and q.request_type like 'admin.%' and (q.requested_by=auth.uid() or q.assigned_to=auth.uid())) or not exists(select 1 from public.request_events e where e.company_id=p_company and e.branch_id=p_branch and e.request_id=r.request_id and e.event_code='referral_created' and e.reason=r.id::text) then raise exception 'Encaminhamento indisponível' using errcode='42501'; end if;
+ update public.service_referrals set status=p_next where id=p_referral;
+ insert into public.request_events(company_id,branch_id,request_id,actor_id,event_code,reason) values(p_company,p_branch,r.request_id,auth.uid(),'referral_'||p_next,p_referral::text||': '||btrim(p_reason));
+end $$;
+revoke all on function lc_private.admin_referral_transition(uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_referral_transition(uuid,uuid,uuid,text,text,text) to authenticated;
+create function public.admin_referral_transition(p_company uuid,p_branch uuid,p_referral uuid,p_expected text,p_next text,p_reason text) returns void language sql security invoker set search_path='' as $$ select lc_private.admin_referral_transition(p_company,p_branch,p_referral,p_expected,p_next,p_reason) $$;
+revoke all on function public.admin_referral_transition(uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
+grant execute on function public.admin_referral_transition(uuid,uuid,uuid,text,text,text) to authenticated;
