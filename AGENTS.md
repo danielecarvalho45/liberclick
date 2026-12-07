@@ -14,3 +14,6 @@ Repositório público: não incluir segredos, senhas, tokens, chaves privadas, d
 
 ## Continuidade
 Diagnóstico antes de alteração, escopo mínimo, migrações versionadas, testes, backup/rollback quando aplicável, documentação de evidências e limitações. Não declarar homologação sem aprovação expressa da fundadora. Preservar funcionalidades homologadas. Acessibilidade e personalização desde a fundação.
+
+## Implantação funcional progressiva
+Consultar e cumprir a regra suprema de implantação funcional progressiva registrada no Documento Mestre em 07/12/2026. Proibidas prévias e telas demonstrativas no ambiente oficial. Publicar funcionalidades reais integradas e tecnicamente testadas, com validação operacional pela proprietária no sistema publicado. Não expor funções incompletas, não ocultar avisos de segurança sem corrigir a causa, verificar o destino de publicação e preservar o layout aprovado. A construção progressiva não exige a conclusão de todo o produto antes da publicação de cada funcionalidade pronta.
