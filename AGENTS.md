@@ -17,3 +17,6 @@ Diagnóstico antes de alteração, escopo mínimo, migrações versionadas, test
 
 ## Implantação funcional progressiva
 Consultar e cumprir a regra suprema de implantação funcional progressiva registrada no Documento Mestre em 07/12/2026. Proibidas prévias e telas demonstrativas no ambiente oficial. Publicar funcionalidades reais integradas e tecnicamente testadas, com validação operacional pela proprietária no sistema publicado. Não expor funções incompletas, não ocultar avisos de segurança sem corrigir a causa, verificar o destino de publicação e preservar o layout aprovado. A construção progressiva não exige a conclusão de todo o produto antes da publicação de cada funcionalidade pronta.
+
+## Regra obrigatória — executar antes de relatar
+Cumprir a [correção do comportamento operacional do assistente](LIBERCLICK_DOCUMENTO_MESTRE.md#correção-do-comportamento-operacional-do-assistente--07122026), registrada em 07/12/2026. ChatGPT e Codex devem executar integralmente o escopo autorizado até conclusão comprovada ou bloqueio concreto, sem substituir execução por relatórios, sem repetir autorização válida e sem modificar regras homologadas. Conferir a main antes e depois das alterações. Permanecem todos os controles de autorização, segurança, publicação e homologação.
