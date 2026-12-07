@@ -1,0 +1,61 @@
+-- Admin 07: configuração e operação interna da comunicação, sem provedor externo.
+create function lc_private.admin_channel_save(p_company uuid,p_branch uuid,p_channel text,p_enabled boolean,p_label text) returns void language plpgsql security definer set search_path='' as $$ begin
+ perform lc_private.admin_calendar_require(p_company,p_branch);
+ if p_channel is null or p_channel not in ('email','whatsapp') or p_enabled is null or length(coalesce(p_label,''))>200 then raise exception 'Canal inválido' using errcode='22023'; end if;
+ insert into public.communication_channels(company_id,branch_id,channel,enabled,sender_label) values(p_company,p_branch,p_channel,p_enabled,nullif(btrim(p_label),'')) on conflict(company_id,branch_id,channel) do update set enabled=excluded.enabled,sender_label=excluded.sender_label;
+ if not p_enabled then update public.communications set status='cancelled' where company_id=p_company and branch_id=p_branch and channel=p_channel and status in ('draft','queued') and purpose in ('booking','return','reminder','no_show','cancellation','reschedule') and appointment_id is not null and exists(select 1 from public.appointment_events e where e.company_id=p_company and e.branch_id=p_branch and e.appointment_id=communications.appointment_id and e.event_code='admin_booking_origin'); end if;
+ insert into public.audit_events(company_id,actor_id,action,entity_type,entity_id) values(p_company,auth.uid(),'admin.channel.'||p_channel||case when p_enabled then '.enabled' else '.disabled' end,'branch',p_branch);
+end $$;
+revoke all on function lc_private.admin_channel_save(uuid,uuid,text,boolean,text) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_channel_save(uuid,uuid,text,boolean,text) to authenticated;
+create function public.admin_channel_save(p_company uuid,p_branch uuid,p_channel text,p_enabled boolean,p_label text) returns void language sql security invoker set search_path='' as $$ select lc_private.admin_channel_save(p_company,p_branch,p_channel,p_enabled,p_label) $$;
+revoke all on function public.admin_channel_save(uuid,uuid,text,boolean,text) from public,anon,authenticated,service_role;
+grant execute on function public.admin_channel_save(uuid,uuid,text,boolean,text) to authenticated;
+create function lc_private.admin_template_publish(p_company uuid,p_branch uuid,p_channel text,p_code text,p_expected integer,p_subject text,p_body text) returns uuid language plpgsql security definer set search_path='' as $$ declare v integer; v_id uuid;
+begin
+ perform lc_private.admin_calendar_require(p_company,p_branch);
+ if p_code is null or p_code not in ('admin.booking','admin.return','admin.reminder','admin.no_show','admin.cancellation','admin.reschedule','admin.offer','admin.recovery') or p_expected is null or p_expected<0 or nullif(btrim(p_body),'') is null or length(p_body)>16000 or length(coalesce(p_subject,''))>500 then raise exception 'Modelo inválido' using errcode='22023'; end if;
+ if p_channel is null or p_channel not in ('email','whatsapp') or not exists(select 1 from public.communication_channels where company_id=p_company and branch_id=p_branch and channel=p_channel) then raise exception 'Canal inexistente' using errcode='23514'; end if;
+ select coalesce(max(version),0) into v from public.message_templates where company_id=p_company and branch_id=p_branch and channel=p_channel and template_code=p_code;
+ if v<>p_expected then raise exception 'Versão divergente' using errcode='40001'; end if;
+ update public.message_templates set active=false where company_id=p_company and branch_id=p_branch and channel=p_channel and template_code=p_code and active;
+ insert into public.message_templates(company_id,branch_id,channel,template_code,version,subject,body) values(p_company,p_branch,p_channel,p_code,v+1,nullif(btrim(p_subject),''),p_body) returning id into v_id;
+ insert into public.audit_events(company_id,actor_id,action,entity_type,entity_id) values(p_company,auth.uid(),'admin.template.published','message_template',v_id);
+ return v_id;
+end $$;
+revoke all on function lc_private.admin_template_publish(uuid,uuid,text,text,integer,text,text) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_template_publish(uuid,uuid,text,text,integer,text,text) to authenticated;
+create function public.admin_template_publish(p_company uuid,p_branch uuid,p_channel text,p_code text,p_expected integer,p_subject text,p_body text) returns uuid language sql security invoker set search_path='' as $$ select lc_private.admin_template_publish(p_company,p_branch,p_channel,p_code,p_expected,p_subject,p_body) $$;
+revoke all on function public.admin_template_publish(uuid,uuid,text,text,integer,text,text) from public,anon,authenticated,service_role;
+grant execute on function public.admin_template_publish(uuid,uuid,text,text,integer,text,text) to authenticated;
+create function lc_private.admin_contact_preference(p_company uuid,p_branch uuid,p_customer uuid,p_channel text,p_preference text,p_source text) returns void language plpgsql security definer set search_path='' as $$ begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ if p_preference is null or p_preference not in ('unknown','allowed','declined') or nullif(btrim(p_source),'') is null or length(p_source)>500 or p_channel is null or p_channel not in ('email','whatsapp') then raise exception 'Preferência inválida' using errcode='22023'; end if;
+ if not exists(select 1 from public.customer_branches b join public.customers c on (c.company_id,c.id)=(b.company_id,b.customer_id) where b.company_id=p_company and b.branch_id=p_branch and b.customer_id=p_customer and b.active and c.active) or not exists(select 1 from public.communication_channels where company_id=p_company and branch_id=p_branch and channel=p_channel) then raise exception 'Cliente ou canal indisponível' using errcode='42501'; end if;
+ insert into public.customer_contact_preferences(company_id,branch_id,customer_id,channel,preference,recorded_at,source) values(p_company,p_branch,p_customer,p_channel,p_preference,statement_timestamp(),btrim(p_source)) on conflict(company_id,branch_id,customer_id,channel) do update set preference=excluded.preference,recorded_at=excluded.recorded_at,source=excluded.source;
+ if p_preference<>'allowed' then update public.communications set status='cancelled' where company_id=p_company and branch_id=p_branch and customer_id=p_customer and channel=p_channel and status in ('draft','queued') and purpose in ('booking','return','reminder','no_show','cancellation','reschedule') and appointment_id is not null and exists(select 1 from public.appointment_events e where e.company_id=p_company and e.branch_id=p_branch and e.appointment_id=communications.appointment_id and e.event_code='admin_booking_origin'); end if;
+ insert into public.audit_events(company_id,actor_id,action,entity_type,entity_id) values(p_company,auth.uid(),'admin.preference.'||p_channel||'.'||p_preference,'customer',p_customer);
+end $$;
+revoke all on function lc_private.admin_contact_preference(uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_contact_preference(uuid,uuid,uuid,text,text,text) to authenticated;
+create function public.admin_contact_preference(p_company uuid,p_branch uuid,p_customer uuid,p_channel text,p_preference text,p_source text) returns void language sql security invoker set search_path='' as $$ select lc_private.admin_contact_preference(p_company,p_branch,p_customer,p_channel,p_preference,p_source) $$;
+revoke all on function public.admin_contact_preference(uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
+grant execute on function public.admin_contact_preference(uuid,uuid,uuid,text,text,text) to authenticated;
+create function lc_private.admin_message_manual_open(p_company uuid,p_branch uuid,p_message uuid) returns void language plpgsql security definer set search_path='' as $$ declare m public.communications%rowtype; v_n integer;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ select * into m from public.communications where company_id=p_company and branch_id=p_branch and id=p_message and appointment_id is not null and purpose in ('booking','return','reminder','no_show','cancellation','reschedule') and status='draft';
+ if not found or not exists(select 1 from public.appointment_events where company_id=p_company and branch_id=p_branch and appointment_id=m.appointment_id and event_code='admin_booking_origin') then raise exception 'Rascunho indisponível' using errcode='42501'; end if;
+ if not exists(select 1 from public.communication_channels where company_id=p_company and branch_id=p_branch and channel=m.channel and enabled) or not exists(select 1 from public.customer_contact_preferences where company_id=p_company and branch_id=p_branch and customer_id=m.customer_id and channel=m.channel and preference='allowed') or not exists(select 1 from public.customer_branches b join public.customers c on (c.company_id,c.id)=(b.company_id,b.customer_id) where b.company_id=p_company and b.branch_id=p_branch and b.customer_id=m.customer_id and b.active and c.active and ((m.channel='whatsapp' and nullif(btrim(c.phone),'') is not null) or (m.channel='email' and nullif(btrim(c.email),'') is not null))) then raise exception 'Contato não autorizado' using errcode='42501'; end if;
+ if not exists(select 1 from public.message_templates where company_id=p_company and branch_id=p_branch and channel=m.channel and id=m.template_id and active) then raise exception 'Modelo desatualizado' using errcode='23514'; end if;
+ if m.purpose in ('booking','return','reminder','reschedule') and not exists(select 1 from public.appointments a join public.appointment_participants t on (t.company_id,t.branch_id,t.appointment_id)=(a.company_id,a.branch_id,a.id) where a.company_id=p_company and a.branch_id=p_branch and a.id=m.appointment_id and t.customer_id=m.customer_id and a.status in ('scheduled','confirmed') and t.status in ('scheduled','confirmed') and a.starts_at>statement_timestamp()) then raise exception 'Agendamento indisponível' using errcode='23514'; end if;
+ select coalesce(max(attempt_number),0)+1 into v_n from public.communication_attempts where company_id=p_company and branch_id=p_branch and communication_id=m.id;
+ insert into public.communication_attempts(company_id,branch_id,communication_id,attempt_number,status) values(p_company,p_branch,m.id,v_n,'manual_opened');
+ update public.communications set status='manual_opened' where id=m.id;
+ insert into public.audit_events(company_id,actor_id,action,entity_type,entity_id) values(p_company,auth.uid(),'admin.message.manual_opened','communication',m.id);
+end $$;
+revoke all on function lc_private.admin_message_manual_open(uuid,uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_message_manual_open(uuid,uuid,uuid) to authenticated;
+create function public.admin_message_manual_open(p_company uuid,p_branch uuid,p_message uuid) returns void language sql security invoker set search_path='' as $$ select lc_private.admin_message_manual_open(p_company,p_branch,p_message) $$;
+revoke all on function public.admin_message_manual_open(uuid,uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.admin_message_manual_open(uuid,uuid,uuid) to authenticated;
