@@ -1,0 +1,126 @@
+-- Admin 06: filas e ofertas; reutiliza fundação 007, sem mudança municipal.
+create function lc_private.admin_queue_save(p_company uuid,p_branch uuid,p_id uuid,p_service uuid,p_name text,p_type text) returns uuid language plpgsql security definer set search_path='' as $$ declare v_id uuid;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ if nullif(btrim(p_name),'') is null or p_type is null or p_type not in ('waiting','offer','no_response','recovery','no_show','custom') then raise exception 'Fila inválida' using errcode='22023'; end if;
+ if p_service is not null and not exists(select 1 from public.branch_services b join public.services s on (s.company_id,s.id)=(b.company_id,b.service_id) where b.company_id=p_company and b.branch_id=p_branch and b.service_id=p_service and b.active and s.active) then raise exception 'Serviço indisponível' using errcode='23514'; end if;
+ if p_id is not null then
+ update public.service_queues set name=btrim(p_name) where company_id=p_company and branch_id=p_branch and id=p_id and service_id is not distinct from p_service and queue_type=p_type and active returning id into v_id;
+ if not found then raise exception 'Fila indisponível ou alteração de finalidade proibida' using errcode='23514'; end if;
+ else
+ if exists(select 1 from public.service_queues where company_id=p_company and branch_id=p_branch and service_id is not distinct from p_service and queue_type=p_type and lower(name)=lower(btrim(p_name)) and active) then raise exception 'Fila duplicada' using errcode='23505'; end if;
+ insert into public.service_queues(company_id,branch_id,service_id,name,queue_type) values(p_company,p_branch,p_service,btrim(p_name),p_type) returning id into v_id;
+ end if;
+ insert into public.audit_events(company_id,actor_id,action,entity_type,entity_id) values(p_company,auth.uid(),'admin.queue.saved','service_queue',v_id);
+ return v_id;
+end $$;
+revoke all on function lc_private.admin_queue_save(uuid,uuid,uuid,uuid,text,text) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_queue_save(uuid,uuid,uuid,uuid,text,text) to authenticated;
+create function public.admin_queue_save(p_company uuid,p_branch uuid,p_id uuid,p_service uuid,p_name text,p_type text) returns uuid language sql security invoker set search_path='' as $$ select lc_private.admin_queue_save(p_company,p_branch,p_id,p_service,p_name,p_type) $$;
+revoke all on function public.admin_queue_save(uuid,uuid,uuid,uuid,text,text) from public,anon,authenticated,service_role;
+grant execute on function public.admin_queue_save(uuid,uuid,uuid,uuid,text,text) to authenticated;
+create function lc_private.admin_queue_enter(p_company uuid,p_branch uuid,p_queue uuid,p_customer uuid,p_priority integer,p_due timestamptz) returns uuid language plpgsql security definer set search_path='' as $$ declare q public.service_queues%rowtype; v_id uuid;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ select * into q from public.service_queues where company_id=p_company and branch_id=p_branch and id=p_queue and active;
+ if not found then raise exception 'Fila indisponível' using errcode='42501'; end if;
+ if p_priority is null or p_priority<0 or (p_due is not null and (not isfinite(p_due) or p_due<statement_timestamp())) then raise exception 'Prazo ou prioridade inválidos' using errcode='22023'; end if;
+ if not exists(select 1 from public.customer_branches b join public.customers c on (c.company_id,c.id)=(b.company_id,b.customer_id) where b.company_id=p_company and b.branch_id=p_branch and b.customer_id=p_customer and b.active and c.active) then raise exception 'Cliente indisponível' using errcode='42501'; end if;
+ if q.service_id is not null and not exists(select 1 from public.branch_services b join public.services s on (s.company_id,s.id)=(b.company_id,b.service_id) where b.company_id=p_company and b.branch_id=p_branch and b.service_id=q.service_id and b.active and s.active) then raise exception 'Serviço indisponível' using errcode='23514'; end if;
+ if exists(select 1 from public.queue_entries where company_id=p_company and branch_id=p_branch and queue_id=p_queue and customer_id=p_customer and status in ('waiting','in_progress')) then raise exception 'Entrada ativa duplicada' using errcode='23505'; end if;
+ insert into public.queue_entries(company_id,branch_id,queue_id,customer_id,priority,next_action_at) values(p_company,p_branch,p_queue,p_customer,p_priority,p_due) returning id into v_id;
+ insert into public.queue_events(company_id,branch_id,entry_id,actor_id,event_code) values(p_company,p_branch,v_id,auth.uid(),'entered');
+ return v_id;
+end $$;
+revoke all on function lc_private.admin_queue_enter(uuid,uuid,uuid,uuid,integer,timestamptz) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_queue_enter(uuid,uuid,uuid,uuid,integer,timestamptz) to authenticated;
+create function public.admin_queue_enter(p_company uuid,p_branch uuid,p_queue uuid,p_customer uuid,p_priority integer,p_due timestamptz) returns uuid language sql security invoker set search_path='' as $$ select lc_private.admin_queue_enter(p_company,p_branch,p_queue,p_customer,p_priority,p_due) $$;
+revoke all on function public.admin_queue_enter(uuid,uuid,uuid,uuid,integer,timestamptz) from public,anon,authenticated,service_role;
+grant execute on function public.admin_queue_enter(uuid,uuid,uuid,uuid,integer,timestamptz) to authenticated;
+create function lc_private.admin_queue_transition(p_company uuid,p_branch uuid,p_entry uuid,p_expected text,p_next text,p_reason text) returns void language plpgsql security definer set search_path='' as $$ begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ if p_expected is null or p_next is null or not ((p_expected='waiting' and p_next in ('in_progress','resolved','cancelled')) or (p_expected='in_progress' and p_next in ('waiting','resolved','cancelled'))) or nullif(btrim(p_reason),'') is null then raise exception 'Transição ou justificativa inválida' using errcode='22023'; end if;
+ if p_next in ('resolved','cancelled') and exists(select 1 from public.service_offers where company_id=p_company and branch_id=p_branch and entry_id=p_entry and status='pending') then raise exception 'Oferta pendente' using errcode='23514'; end if;
+ update public.queue_entries set status=p_next,closed_at=case when p_next in ('resolved','cancelled') then statement_timestamp() else null end where company_id=p_company and branch_id=p_branch and id=p_entry and status=p_expected;
+ if not found then raise exception 'Entrada indisponível ou estado divergente' using errcode='23514'; end if;
+ insert into public.queue_events(company_id,branch_id,entry_id,actor_id,event_code,reason) values(p_company,p_branch,p_entry,auth.uid(),p_next,btrim(p_reason));
+end $$;
+revoke all on function lc_private.admin_queue_transition(uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_queue_transition(uuid,uuid,uuid,text,text,text) to authenticated;
+create function public.admin_queue_transition(p_company uuid,p_branch uuid,p_entry uuid,p_expected text,p_next text,p_reason text) returns void language sql security invoker set search_path='' as $$ select lc_private.admin_queue_transition(p_company,p_branch,p_entry,p_expected,p_next,p_reason) $$;
+revoke all on function public.admin_queue_transition(uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
+grant execute on function public.admin_queue_transition(uuid,uuid,uuid,text,text,text) to authenticated;
+create function lc_private.admin_queue_transfer(p_company uuid,p_branch uuid,p_entry uuid,p_target uuid,p_reason text,p_due timestamptz) returns uuid language plpgsql security definer set search_path='' as $$ declare e public.queue_entries%rowtype; q public.service_queues%rowtype; t public.service_queues%rowtype; v_id uuid;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ select * into e from public.queue_entries where company_id=p_company and branch_id=p_branch and id=p_entry and status in ('waiting','in_progress');
+ if not found then raise exception 'Entrada indisponível' using errcode='42501'; end if;
+ select * into q from public.service_queues where company_id=p_company and branch_id=p_branch and id=e.queue_id;
+ select * into t from public.service_queues where company_id=p_company and branch_id=p_branch and id=p_target and active;
+ if not found or t.id=q.id or t.service_id is distinct from q.service_id or nullif(btrim(p_reason),'') is null then raise exception 'Destino incompatível' using errcode='23514'; end if;
+ if exists(select 1 from public.service_offers where company_id=p_company and branch_id=p_branch and entry_id=p_entry and status='pending') then raise exception 'Oferta pendente' using errcode='23514'; end if;
+ v_id:=lc_private.admin_queue_enter(p_company,p_branch,p_target,e.customer_id,e.priority,p_due);
+ update public.queue_entries set status='transferred',closed_at=statement_timestamp() where id=p_entry;
+ insert into public.queue_events(company_id,branch_id,entry_id,actor_id,event_code,reason) values(p_company,p_branch,p_entry,auth.uid(),'transferred',btrim(p_reason)),(p_company,p_branch,v_id,auth.uid(),'received_transfer',btrim(p_reason));
+ return v_id;
+end $$;
+revoke all on function lc_private.admin_queue_transfer(uuid,uuid,uuid,uuid,text,timestamptz) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_queue_transfer(uuid,uuid,uuid,uuid,text,timestamptz) to authenticated;
+create function public.admin_queue_transfer(p_company uuid,p_branch uuid,p_entry uuid,p_target uuid,p_reason text,p_due timestamptz) returns uuid language sql security invoker set search_path='' as $$ select lc_private.admin_queue_transfer(p_company,p_branch,p_entry,p_target,p_reason,p_due) $$;
+revoke all on function public.admin_queue_transfer(uuid,uuid,uuid,uuid,text,timestamptz) from public,anon,authenticated,service_role;
+grant execute on function public.admin_queue_transfer(uuid,uuid,uuid,uuid,text,timestamptz) to authenticated;
+create function lc_private.admin_offer_create(p_company uuid,p_branch uuid,p_entry uuid,p_service uuid,p_expires timestamptz) returns uuid language plpgsql security definer set search_path='' as $$ declare e public.queue_entries%rowtype; q public.service_queues%rowtype; v_id uuid;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ select * into e from public.queue_entries where company_id=p_company and branch_id=p_branch and id=p_entry and status in ('waiting','in_progress');
+ if not found then raise exception 'Entrada indisponível' using errcode='42501'; end if;
+ select * into q from public.service_queues where company_id=p_company and branch_id=p_branch and id=e.queue_id and active;
+ if not found or (q.service_id is not null and q.service_id is distinct from p_service) or p_expires is null or not isfinite(p_expires) or p_expires<=statement_timestamp() then raise exception 'Oferta inválida' using errcode='22023'; end if;
+ if not exists(select 1 from public.branch_services b join public.services s on (s.company_id,s.id)=(b.company_id,b.service_id) where b.company_id=p_company and b.branch_id=p_branch and b.service_id=p_service and b.active and s.active) or not exists(select 1 from public.customer_branches b join public.customers c on (c.company_id,c.id)=(b.company_id,b.customer_id) where b.company_id=p_company and b.branch_id=p_branch and b.customer_id=e.customer_id and b.active and c.active) then raise exception 'Cliente ou serviço indisponível' using errcode='23514'; end if;
+ if exists(select 1 from public.service_offers where company_id=p_company and branch_id=p_branch and customer_id=e.customer_id and service_id=p_service and status='pending') then raise exception 'Oferta pendente duplicada' using errcode='23505'; end if;
+ insert into public.service_offers(company_id,branch_id,customer_id,entry_id,service_id,expires_at) values(p_company,p_branch,e.customer_id,p_entry,p_service,p_expires) returning id into v_id;
+ update public.queue_entries set status='in_progress',next_action_at=p_expires where id=p_entry;
+ insert into public.queue_events(company_id,branch_id,entry_id,actor_id,event_code,reason) values(p_company,p_branch,p_entry,auth.uid(),'offer_created',v_id::text);
+ return v_id;
+end $$;
+revoke all on function lc_private.admin_offer_create(uuid,uuid,uuid,uuid,timestamptz) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_offer_create(uuid,uuid,uuid,uuid,timestamptz) to authenticated;
+create function public.admin_offer_create(p_company uuid,p_branch uuid,p_entry uuid,p_service uuid,p_expires timestamptz) returns uuid language sql security invoker set search_path='' as $$ select lc_private.admin_offer_create(p_company,p_branch,p_entry,p_service,p_expires) $$;
+revoke all on function public.admin_offer_create(uuid,uuid,uuid,uuid,timestamptz) from public,anon,authenticated,service_role;
+grant execute on function public.admin_offer_create(uuid,uuid,uuid,uuid,timestamptz) to authenticated;
+create function lc_private.admin_offer_response(p_company uuid,p_branch uuid,p_offer uuid,p_next text,p_reason text) returns void language plpgsql security definer set search_path='' as $$ declare o public.service_offers%rowtype;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ select * into o from public.service_offers where company_id=p_company and branch_id=p_branch and id=p_offer and status='pending';
+ if not found then raise exception 'Oferta indisponível' using errcode='42501'; end if;
+ if p_next is null or p_next not in ('accepted','declined','no_response','expired','cancelled') or nullif(btrim(p_reason),'') is null then raise exception 'Resposta inválida' using errcode='22023'; end if;
+ if (p_next in ('accepted','declined') and o.expires_at<=statement_timestamp()) or (p_next in ('no_response','expired') and o.expires_at>statement_timestamp()) then raise exception 'Prazo incompatível' using errcode='23514'; end if;
+ update public.service_offers set status=p_next,responded_at=case when p_next in ('accepted','declined') then statement_timestamp() else null end where id=p_offer;
+ update public.queue_entries set next_action_at=null where company_id=p_company and branch_id=p_branch and id=o.entry_id;
+ insert into public.queue_events(company_id,branch_id,entry_id,actor_id,event_code,reason) values(p_company,p_branch,o.entry_id,auth.uid(),'offer_'||p_next,btrim(p_reason));
+end $$;
+revoke all on function lc_private.admin_offer_response(uuid,uuid,uuid,text,text) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_offer_response(uuid,uuid,uuid,text,text) to authenticated;
+create function public.admin_offer_response(p_company uuid,p_branch uuid,p_offer uuid,p_next text,p_reason text) returns void language sql security invoker set search_path='' as $$ select lc_private.admin_offer_response(p_company,p_branch,p_offer,p_next,p_reason) $$;
+revoke all on function public.admin_offer_response(uuid,uuid,uuid,text,text) from public,anon,authenticated,service_role;
+grant execute on function public.admin_offer_response(uuid,uuid,uuid,text,text) to authenticated;
+create function lc_private.admin_offer_book(p_company uuid,p_branch uuid,p_offer uuid,p_id uuid,p_calendar uuid,p_start timestamptz,p_end timestamptz) returns uuid language plpgsql security definer set search_path='' as $$ declare o public.service_offers%rowtype; v_id uuid;
+begin
+ perform lc_private.admin_appointment_require(p_company,p_branch);
+ select * into o from public.service_offers where company_id=p_company and branch_id=p_branch and id=p_offer and status='accepted';
+ if not found then raise exception 'Oferta não aceita' using errcode='42501'; end if;
+ if o.appointment_id is not null then
+ if o.appointment_id=p_id then return p_id; end if;
+ raise exception 'Oferta já agendada' using errcode='23505';
+ end if;
+ if p_start is null or p_start<=statement_timestamp() or not exists(select 1 from public.queue_entries where company_id=p_company and branch_id=p_branch and id=o.entry_id and status in ('waiting','in_progress')) then raise exception 'Oferta ou data indisponível' using errcode='23514'; end if;
+ v_id:=lc_private.admin_calendar_book(p_company,p_branch,p_id,p_calendar,o.service_id,o.customer_id,p_start,p_end);
+ update public.service_offers set appointment_id=v_id where id=p_offer;
+ perform lc_private.admin_queue_transition(p_company,p_branch,o.entry_id,'in_progress','resolved','Oferta aceita e agendada');
+ return v_id;
+end $$;
+revoke all on function lc_private.admin_offer_book(uuid,uuid,uuid,uuid,uuid,timestamptz,timestamptz) from public,anon,authenticated,service_role;
+grant execute on function lc_private.admin_offer_book(uuid,uuid,uuid,uuid,uuid,timestamptz,timestamptz) to authenticated;
+create function public.admin_offer_book(p_company uuid,p_branch uuid,p_offer uuid,p_id uuid,p_calendar uuid,p_start timestamptz,p_end timestamptz) returns uuid language sql security invoker set search_path='' as $$ select lc_private.admin_offer_book(p_company,p_branch,p_offer,p_id,p_calendar,p_start,p_end) $$;
+revoke all on function public.admin_offer_book(uuid,uuid,uuid,uuid,uuid,timestamptz,timestamptz) from public,anon,authenticated,service_role;
+grant execute on function public.admin_offer_book(uuid,uuid,uuid,uuid,uuid,timestamptz,timestamptz) to authenticated;
