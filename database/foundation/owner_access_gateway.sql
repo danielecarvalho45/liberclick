@@ -1,0 +1,1 @@
+create function public.liberclick_owner_access() returns boolean language sql stable security invoker set search_path='' as $$ select lc_private.is_platform_owner() $$; revoke all on function public.liberclick_owner_access() from public, anon; grant execute on function public.liberclick_owner_access() to authenticated;
