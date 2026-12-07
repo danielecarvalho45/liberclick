@@ -79,6 +79,33 @@ if(linkError){setMode('recover');say('Link inválido ou expirado. Solicite um no
 else if((type==='recovery'||type==='invite')&&initialToken){recoveryToken=initialToken;setMode('reset');}
 else if((type==='recovery'||type==='invite')&&tokenHash){setMode('reset');enter.disabled=true;request('/verify','POST',{token_hash:tokenHash,type}).then(d=>{if(!d.access_token)throw new Error();recoveryToken=d.access_token;}).catch(()=>{setMode('recover');say('Link inválido ou expirado. Solicite um novo link.');}).finally(()=>enter.disabled=false);}
 else if(query.has('code')){setMode('recover');say('Este link não é compatível com esta sessão. Solicite um novo link.');}
+
+async function ownerAllowed(token){
+ const r=await fetch(API.replace('/auth/v1','/rest/v1/rpc/liberclick_owner_access'),{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+ return r.ok && (await r.json())===true;
+}
+async function completeLogin(data){
+ let token=data.access_token;
+ try{
+ if(!await ownerAllowed(token)){
+ const user=await request('/user','GET',undefined,token);
+ let factor=(user.factors||[]).find(f=>f.factor_type==='totp'&&f.status==='verified');
+ let enrollment=null;
+ if(!factor){enrollment=await request('/factors','POST',{factor_type:'totp',friendly_name:'LIBERCLICK'},token);factor=enrollment;}
+ const panel=document.createElement('div');
+ const label=document.createElement('label');label.textContent='Verificação de segurança — aplicativo autenticador';panel.append(label);
+ if(enrollment){const info=document.createElement('p');info.textContent='Cadastre esta chave no seu aplicativo autenticador:';const secret=document.createElement('p');secret.textContent=enrollment.totp.secret;panel.append(info,secret);}
+ const code=document.createElement('input');code.inputMode='numeric';code.autocomplete='one-time-code';code.maxLength=6;code.setAttribute('aria-label','Código do aplicativo autenticador');panel.append(code);
+ const verify=document.createElement('button');verify.type='button';verify.className='enter';verify.textContent='Verificar e entrar';panel.append(verify);
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='forgot';cancel.textContent='Cancelar';panel.append(cancel);
+ form.hidden=true;form.after(panel);say('Conclua a verificação de segurança.');
+ await new Promise((resolve,reject)=>{cancel.onclick=()=>reject(new Error('cancelled'));verify.onclick=async()=>{if(!/^\d{6}$/.test(code.value)){say('Informe os seis dígitos do aplicativo autenticador.');return;}verify.disabled=true;cancel.disabled=true;try{const challenge=await request('/factors/'+factor.id+'/challenge','POST',{},token);const verified=await request('/factors/'+factor.id+'/verify','POST',{challenge_id:challenge.id,code:code.value},token);token=verified.access_token;if(!token)throw new Error();resolve();}catch{say('Verificação não concluída. Confira o código e tente novamente.');}finally{verify.disabled=false;cancel.disabled=false;}};}).finally(()=>{panel.remove();form.hidden=false;});
+ }
+ if(!await ownerAllowed(token))throw new Error('not authorized');
+ sessionStorage.setItem('lc_owner_access',token);location.replace('./gestao.html');
+ }catch(e){try{await request('/logout?scope=local','POST',undefined,token);}catch{}sessionStorage.removeItem('lc_owner_access');say('Acesso não autorizado ou verificação não concluída.');}
+}
+
 form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;enter.disabled=true;forgot.disabled=true;back.disabled=true;say('');
 try{
 if(mode==='recover'){if (retryAt > Date.now()) {
@@ -97,6 +124,6 @@ if(mode==='recover'){if (retryAt > Date.now()) {
   updateRecoveryLimit();
   say('Se o e-mail estiver cadastrado, você receberá um link de recuperação. Confira também o spam.');}
 else if(mode==='reset'){if(!recoveryToken){setMode('recover');say('Solicite um novo link.');return;}if(senha.value!==confirm.value||senha.value.length<12){say('As senhas devem ser iguais e ter pelo menos 12 caracteres.');return;}await request('/user','PUT',{password:senha.value},recoveryToken);const token=recoveryToken;recoveryToken=null;let revoked=true;try{await request('/logout?scope=global','POST',undefined,token);}catch{revoked=false;}setMode('login');say(revoked?'Senha atualizada. Entre novamente com sua nova senha.':'Senha atualizada. Não foi possível confirmar o encerramento de todas as sessões.');}
-else {const data=await request('/token?grant_type=password','POST',{email:email.value.trim(),password:senha.value});senha.value='';if(data.access_token){try{await request('/logout?scope=local','POST',undefined,data.access_token);}catch{}say('Credenciais validadas. O acesso à gestão depende da verificação adicional de segurança, ainda não integrada.');}else say('Não foi possível entrar.');}
+else {const data=await request('/token?grant_type=password','POST',{email:email.value.trim(),password:senha.value});senha.value='';if(data.access_token){await completeLogin(data);}else say('Não foi possível entrar.');}
 }catch{say(mode==='reset'?'Não foi possível definir a senha. Verifique os requisitos ou solicite outro link.':mode==='recover'?'Não foi possível solicitar o link agora. Tente novamente em instantes.':'Não foi possível entrar. Confira seus dados e tente novamente.');}
 finally{busy=false;enter.disabled=false;forgot.disabled=false;back.disabled=false;updateRecoveryLimit();}};</script></html>
