@@ -89,6 +89,22 @@ async function ownerAllowed(token){
  if(!r.ok)throw new Error('owner_gateway_unavailable');
  return (await r.json())===true;
 }
+function normalizeMfaQr(raw){
+ if(typeof raw!=='string')return '';
+ let value=raw.trim().replace(/^\uFEFF/,'');
+ if(/^data:image\/png;base64,[A-Za-z0-9+/=\s]+$/i.test(value))return value;
+ const prefix=value.match(/^data:image\/svg\+xml((?:;[^,]*)?),/i);
+ if(prefix){
+  value=value.slice(prefix[0].length);
+  try{if(/;base64/i.test(prefix[1]))value=atob(value);else if(!value.trim().startsWith('<'))value=decodeURIComponent(value);}catch{return '';}
+ }
+ value=value.trim().replace(/^\uFEFF/,'');
+ // Auth REST may return an XML declaration and DOCTYPE before its SVG.
+ const start=value.search(/<svg(?:\s|>)/i), end=value.lastIndexOf('</svg>');
+ if(start<0||end<start)return '';
+ const svg=value.slice(start,end+6);
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
 async function completeLogin(data){
  let token=data.access_token, refresh=data.refresh_token, stage='gateway';
  try{
@@ -100,7 +116,7 @@ async function completeLogin(data){
  if(!factor){enrollment=await request('/factors','POST',{factor_type:'totp',friendly_name:'LIBERCLICK'},token);factor=enrollment;}
  const panel=document.createElement('div');
  const label=document.createElement('label');label.textContent='Verificação de segurança — aplicativo autenticador';panel.append(label);
- if(enrollment){const info=document.createElement('p');info.textContent='Leia o QR Code com seu aplicativo autenticador ou cadastre a chave abaixo:';panel.append(info);const raw=enrollment.totp?.qr_code;const qr=typeof raw==='string'?(raw.trim().startsWith('<svg')?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw):raw):'';if(/^data:image\/(svg\+xml|png);/i.test(qr)){const img=document.createElement('img');img.src=qr;img.alt='QR Code para configurar o autenticador';img.style.width='160px';panel.append(img);}const secret=document.createElement('p');secret.style.overflowWrap='anywhere';secret.textContent=enrollment.totp?.secret||'';panel.append(secret);}
+ if(enrollment){const info=document.createElement('p');info.textContent='Leia o QR Code com seu aplicativo autenticador ou cadastre a chave abaixo:';panel.append(info);const qr=normalizeMfaQr(enrollment.totp?.qr_code);const manual=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Não consegue escanear? Mostrar chave manual';manual.append(summary);const secret=document.createElement('p');secret.style.overflowWrap='anywhere';secret.textContent=enrollment.totp?.secret||'';manual.append(secret);if(qr){const img=document.createElement('img');img.alt='QR Code para configurar o autenticador';img.style.width='220px';img.style.maxWidth='100%';img.style.height='auto';img.style.margin='12px auto';img.style.background='#fff';img.onerror=()=>{img.hidden=true;manual.open=true;info.textContent='Não foi possível exibir o QR Code. Use a chave manual abaixo.';};img.src=qr;panel.append(img);}else{manual.open=true;info.textContent='QR Code indisponível. Use a chave manual abaixo.';}panel.append(manual);}
  const code=document.createElement('input');code.inputMode='numeric';code.autocomplete='one-time-code';code.maxLength=6;code.setAttribute('aria-label','Código do aplicativo autenticador');panel.append(code);
  const verify=document.createElement('button');verify.type='button';verify.className='enter';verify.textContent='Verificar e entrar';panel.append(verify);
  const cancel=document.createElement('button');cancel.type='button';cancel.className='forgot';cancel.textContent='Cancelar';panel.append(cancel);
