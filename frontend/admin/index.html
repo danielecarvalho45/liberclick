@@ -7,8 +7,48 @@ const say=s=>notice.textContent=s;
 const confirmWrap=document.createElement('div');confirmWrap.hidden=true;confirmWrap.innerHTML='<label for="confirm-password">Confirme a nova senha</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="12">';forgot.before(confirmWrap);
 const confirm=$('confirm-password');
 const back=document.createElement('button');back.type='button';back.className='forgot';back.textContent='Voltar ao login';back.hidden=true;enter.after(back);
-const setMode=m=>{mode=m;email.hidden=m==='reset';document.querySelector('label[for=email]').hidden=m==='reset';email.required=m!=='reset';senha.closest('.pw').hidden=m==='recover';document.querySelector('label[for=senha]').hidden=m==='recover';senha.required=m!=='recover';senha.autocomplete=m==='reset'?'new-password':'current-password';senha.minLength=m==='reset'?12:0;confirmWrap.hidden=m!=='reset';confirm.required=m==='reset';forgot.hidden=m!=='login';back.hidden=m==='login';enter.textContent=m==='recover'?'Enviar link':m==='reset'?'Salvar nova senha':'Entrar';document.querySelector('h1').textContent=m==='recover'?'Recuperar senha':m==='reset'?'Definir nova senha':'Bem-vindo(a)!';senha.value='';confirm.value='';say('');};
-async function request(path,method,body,token){const headers={'apikey':KEY,'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;const r=await fetch(API+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error('auth_request_failed');return data;}
+
+const quotaButton = document.createElement('button');
+quotaButton.type = 'button';
+quotaButton.className = 'forgot';
+quotaButton.textContent = 'Consultar limite de envio';
+quotaButton.hidden = true;
+enter.after(quotaButton);
+
+let recoveryLimited = false;
+let retryAt = 0;
+
+function showRecoveryLimit() {
+  if (!recoveryLimited) {
+    say('A cota de envio é controlada pelo Supabase. A disponibilidade é verificada ao solicitar um link.');
+  } else if (retryAt > Date.now()) {
+    const minutes = Math.ceil((retryAt - Date.now()) / 60000);
+    say('Limite de envio atingido na última tentativa. Aguarde cerca de ' + minutes +
+      (minutes === 1 ? ' minuto antes de tentar novamente.' : ' minutos antes de tentar novamente.'));
+  } else {
+    say('Limite de envio atingido na última tentativa. Aguarde antes de solicitar um novo link.');
+  }
+}
+
+function handleRecoveryLimit(error) {
+  if (error.status !== 429) return false;
+  recoveryLimited = true;
+  const retryAfter = error.retryAfter?.trim();
+  const retryTime = /^\d+$/.test(retryAfter ?? '') ? Date.now() + Number(retryAfter) * 1000 : Date.parse(retryAfter);
+  retryAt = Number.isFinite(retryTime) ? retryTime : 0;
+  showRecoveryLimit();
+  return true;
+}
+
+quotaButton.onclick = showRecoveryLimit;
+
+const setMode=m=>{mode=m;quotaButton.hidden=m!=='recover';email.hidden=m==='reset';document.querySelector('label[for=email]').hidden=m==='reset';email.required=m!=='reset';senha.closest('.pw').hidden=m==='recover';document.querySelector('label[for=senha]').hidden=m==='recover';senha.required=m!=='recover';senha.autocomplete=m==='reset'?'new-password':'current-password';senha.minLength=m==='reset'?12:0;confirmWrap.hidden=m!=='reset';confirm.required=m==='reset';forgot.hidden=m!=='login';back.hidden=m==='login';enter.textContent=m==='recover'?'Enviar link':m==='reset'?'Salvar nova senha':'Entrar';document.querySelector('h1').textContent=m==='recover'?'Recuperar senha':m==='reset'?'Definir nova senha':'Bem-vindo(a)!';senha.value='';confirm.value='';say('');};
+async function request(path,method,body,token){const headers={'apikey':KEY,'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;const r=await fetch(API+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});const data=await r.json().catch(()=>({}));if(!r.ok){
+  const error = new Error('auth_request_failed');
+  error.status = r.status;
+  error.retryAfter = r.headers.get('Retry-After');
+  throw error;
+}return data;}
 function cleanURL(){history.replaceState(null,'',location.pathname);}
 show.onclick=()=>{senha.type=senha.type==='password'?'text':'password';show.textContent=senha.type==='password'?'Mostrar':'Ocultar';};
 forgot.onclick=()=>{setMode('recover');email.focus();};
@@ -23,10 +63,23 @@ if(linkError){setMode('recover');say('Link inválido ou expirado. Solicite um no
 else if((type==='recovery'||type==='invite')&&initialToken){recoveryToken=initialToken;setMode('reset');}
 else if((type==='recovery'||type==='invite')&&tokenHash){setMode('reset');enter.disabled=true;request('/verify','POST',{token_hash:tokenHash,type}).then(d=>{if(!d.access_token)throw new Error();recoveryToken=d.access_token;}).catch(()=>{setMode('recover');say('Link inválido ou expirado. Solicite um novo link.');}).finally(()=>enter.disabled=false);}
 else if(query.has('code')){setMode('recover');say('Este link não é compatível com esta sessão. Solicite um novo link.');}
-form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;enter.disabled=true;forgot.disabled=true;back.disabled=true;say('');
+form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;enter.disabled=true;forgot.disabled=true;back.disabled=true;quotaButton.disabled=true;say('');
 try{
-if(mode==='recover'){const redirect=location.origin+location.pathname;try{await request('/recover?redirect_to='+encodeURIComponent(redirect),'POST',{email:email.value.trim()});}catch{}say('Se o e-mail estiver cadastrado, você receberá um link de recuperação. Confira também o spam.');}
+if(mode==='recover'){if (retryAt > Date.now()) {
+    showRecoveryLimit();
+    return;
+  }
+  const redirect=location.origin+location.pathname;
+  try {
+    await request('/recover?redirect_to='+encodeURIComponent(redirect),'POST',{email:email.value.trim()});
+  } catch (error) {
+    if (handleRecoveryLimit(error)) return;
+    if (!error.status || error.status >= 500) throw error;
+  }
+  recoveryLimited = false;
+  retryAt = 0;
+  say('Se o e-mail estiver cadastrado, você receberá um link de recuperação. Confira também o spam.');}
 else if(mode==='reset'){if(!recoveryToken){setMode('recover');say('Solicite um novo link.');return;}if(senha.value!==confirm.value||senha.value.length<12){say('As senhas devem ser iguais e ter pelo menos 12 caracteres.');return;}await request('/user','PUT',{password:senha.value},recoveryToken);const token=recoveryToken;recoveryToken=null;let revoked=true;try{await request('/logout?scope=global','POST',undefined,token);}catch{revoked=false;}setMode('login');say(revoked?'Senha atualizada. Entre novamente com sua nova senha.':'Senha atualizada. Não foi possível confirmar o encerramento de todas as sessões.');}
 else {const data=await request('/token?grant_type=password','POST',{email:email.value.trim(),password:senha.value});senha.value='';if(data.access_token){try{await request('/logout?scope=local','POST',undefined,data.access_token);}catch{}say('Credenciais validadas. O acesso à gestão depende da verificação adicional de segurança, ainda não integrada.');}else say('Não foi possível entrar.');}
-}catch{say(mode==='reset'?'Não foi possível definir a senha. Verifique os requisitos ou solicite outro link.':'Não foi possível entrar. Confira seus dados e tente novamente.');}
-finally{busy=false;enter.disabled=false;forgot.disabled=false;back.disabled=false;}};</script></html>
+}catch{say(mode==='reset'?'Não foi possível definir a senha. Verifique os requisitos ou solicite outro link.':mode==='recover'?'Não foi possível solicitar o link agora. Tente novamente em instantes.':'Não foi possível entrar. Confira seus dados e tente novamente.');}
+finally{busy=false;enter.disabled=false;forgot.disabled=false;back.disabled=false;quotaButton.disabled=false;}};</script></html>
