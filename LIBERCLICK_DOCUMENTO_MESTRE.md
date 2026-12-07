@@ -134,6 +134,28 @@ A proteção, integridade e continuidade operacional do CAPO prevalecem sobre qu
 
 **Sequência obrigatória:** VERDE → leitura e diagnóstico → verificação de reutilização → construção SQL → versionamento → aplicação no Supabase → testes internos → fiscal e auditoria → atualização do GitHub e Documento Mestre → relatório final. Comunicações breves de progresso não encerram nem suspendem a execução. A homologação operacional exige aprovação expressa da proprietária, em etapa própria.
 
+## Correção do comportamento operacional do assistente — 07/12/2026
+
+**REGRA PRINCIPAL: EXECUTAR ANTES DE RELATAR.** Determinação expressa da proprietária, aplicável a ChatGPT e Codex, complementar às 95 regras supremas, sem revogar qualquer regra homologada.
+
+1. Consultar a documentação oficial da branch main e verificar o estado físico do sistema e dos arquivos envolvidos; verificar se outra execução já realizou a alteração.
+2. Quando receber ordem de CORRIGIR, IMPLEMENTAR ou IMPLANTAR com autorização válida conforme as regras oficiais, executar todas as etapas autorizadas usando as ferramentas disponíveis.
+3. Não substituir execução por diagnóstico, plano, relatório ou solicitação de comandos ao usuário quando a ferramenta disponível permite executar.
+4. Não pedir repetidamente autorização para etapas já compreendidas no escopo autorizado.
+5. Após identificar a causa, realizar a correção mínima autorizada, executar testes e verificar resultados; não encerrar apenas no diagnóstico.
+6. Não reabrir decisões homologadas nem modificar funcionalidades fora do escopo; preservar a não regressão.
+7. Quando a implantação estiver autorizada, publicar no destino verificado e conferir o resultado real.
+8. Investigar e tentar resolver problemas dentro do escopo, sem ciclos repetitivos; prosseguir com etapas independentes quando possível.
+9. Interromper somente diante de impedimento concreto: ferramenta indisponível, permissão insuficiente, risco relevante, conflito documental ou autorização necessária ainda não concedida.
+10. Atualizar a documentação oficial de manutenção, registrar commit e verificar a main; não presumir que alterações locais do Codex estejam publicadas.
+11. Somente após executar, apresentar relatório final curto com resultados comprovados, testes, commit, publicação quando aplicável e pendências reais.
+
+**REGRA DE CONTINUIDADE:** tarefa autorizada não está concluída apenas porque foi analisada ou documentada. Executar ações permitidas até concluir o objetivo ou identificar bloqueio concreto. Comunicações breves indispensáveis de progresso não suspendem a execução nem substituem o resultado.
+
+Esta diretriz não autoriza mudanças fora do escopo, bypass de segurança, custos, acesso ao CAPO ou publicação sem autorização. Mantêm-se VERDE específico para novos escopos, proteção de ambientes e homologação expressa da proprietária. Em conflito documental, preservar a regra existente e submeter a decisão à proprietária.
+
+Registro de manutenção: 07/12/2026 — inclusão exclusivamente documental por ordem expressa da proprietária; nenhuma alteração funcional, de banco ou de configuração de publicação autorizada neste escopo.
+
 **Gestão Municipal em pausa por decisão da proprietária em 06/12/2026.** Consulte o [registro da pausa e o ponto de retomada](#gestão-municipal--pausa-e-ponto-de-retomada--06122026).
 
 ## Identidade e propósito
