@@ -33,7 +33,7 @@ begin
 end; $$;
 revoke all on function lc_private.alda_remember(text) from public,anon,authenticated;
 grant execute on function lc_private.alda_remember(text) to authenticated;
-create function public.alda_remember(p_note text) returns uuid language sql security invoker set search_path='' as $ select lc_private.alda_remember(p_note) $;
+create function public.alda_remember(p_note text) returns uuid language sql security invoker set search_path='' as $$ select lc_private.alda_remember(p_note) $$;
 revoke all on function public.alda_remember(text) from public,anon,authenticated;
 grant execute on function public.alda_remember(text) to authenticated;
 create index alda_memory_author_created_idx on public.alda_memory_entries(author_id,created_at desc);
