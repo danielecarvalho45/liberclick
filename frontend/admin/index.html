@@ -24,39 +24,55 @@ back.className = 'forgot';
 back.textContent = 'Voltar ao login';
 submit.after(back);
 
-const quotaButton = document.createElement('button');
-quotaButton.type = 'button';
-quotaButton.className = 'forgot';
-quotaButton.textContent = 'Consultar limite de envio';
-quotaButton.hidden = true;
-submit.after(quotaButton);
+const quotaStatus = document.createElement('p');
+quotaStatus.id = 'recovery-limit';
+quotaStatus.hidden = true;
+submit.before(quotaStatus);
 
-let recoveryLimited = false;
+let blockedAt = 0;
 let retryAt = 0;
+let quotaTimer;
 
-function showRecoveryLimit() {
-  if (!recoveryLimited) {
-    say('A cota de envio é controlada pelo Supabase. A disponibilidade é verificada ao solicitar um link.');
-  } else if (retryAt > Date.now()) {
-    const minutes = Math.ceil((retryAt - Date.now()) / 60000);
-    say('Limite de envio atingido na última tentativa. Aguarde cerca de ' + minutes +
-      (minutes === 1 ? ' minuto antes de tentar novamente.' : ' minutos antes de tentar novamente.'));
+function formatDuration(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  return minutes + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function updateRecoveryLimit() {
+  clearTimeout(quotaTimer);
+  quotaStatus.hidden = mode !== 'recover';
+  if (quotaStatus.hidden) return;
+
+  const now = Date.now();
+  const remaining = Math.max(0, Math.ceil((retryAt - now) / 1000));
+  submit.disabled = busy || remaining > 0;
+  if (remaining > 0) {
+    quotaStatus.textContent = 'Próxima tentativa em ' + formatDuration(remaining);
+  } else if (retryAt > 0) {
+    quotaStatus.textContent = 'O prazo de espera terminou. Você pode solicitar um novo link.';
+  } else if (blockedAt > 0) {
+    const elapsed = Math.floor(Math.max(0, now - blockedAt) / 1000);
+    quotaStatus.textContent = 'Último bloqueio há ' + formatDuration(elapsed) +
+      '. O Supabase não informou quando o envio será liberado.';
   } else {
-    say('Limite de envio atingido na última tentativa. Aguarde antes de solicitar um novo link.');
+    quotaStatus.textContent = 'O limite de envio é verificado ao solicitar um link.';
+  }
+
+  if (remaining > 0 || (blockedAt > 0 && retryAt === 0)) {
+    quotaTimer = setTimeout(updateRecoveryLimit, 1000);
   }
 }
 
 function handleRecoveryLimit(error) {
   if (error.status !== 429) return false;
-  recoveryLimited = true;
+  blockedAt = Date.now();
   const retryAfter = error.retryAfter?.trim();
-  const retryTime = /^\d+$/.test(retryAfter ?? '') ? Date.now() + Number(retryAfter) * 1000 : Date.parse(retryAfter);
+  const retryTime = /^\d+$/.test(retryAfter ?? '') ? blockedAt + Number(retryAfter) * 1000 : Date.parse(retryAfter);
   retryAt = Number.isFinite(retryTime) ? retryTime : 0;
-  showRecoveryLimit();
+  say('A solicitação foi bloqueada pelo limite de envio.');
+  updateRecoveryLimit();
   return true;
 }
-
-quotaButton.onclick = showRecoveryLimit;
 
 
 let mode;
@@ -68,7 +84,7 @@ const say = message => { byId('notice').textContent = message; };
 
 function setMode(next) {
   mode = next;
-  quotaButton.hidden = next !== 'recover';
+  updateRecoveryLimit();
   const needsEmail = next === 'login' || next === 'recover';
   const needsPassword = next === 'login' || next === 'reset';
   email.hidden = document.querySelector('label[for=email]').hidden = !needsEmail;
@@ -113,7 +129,7 @@ async function request(path, method, body, token) {
 
 async function requestRecovery() {
   if (retryAt > Date.now()) {
-    showRecoveryLimit();
+    updateRecoveryLimit();
     return;
   }
   const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)),
@@ -130,8 +146,9 @@ async function requestRecovery() {
     if (handleRecoveryLimit(error)) return;
     if (!error.status || error.status >= 500) throw error;
   }
-  recoveryLimited = false;
+  blockedAt = 0;
   retryAt = 0;
+  updateRecoveryLimit();
   say('Se o e-mail estiver cadastrado, você receberá um link. Abra-o neste navegador e confira também o spam.');
 }
 
@@ -222,7 +239,7 @@ addEventListener('hashchange', loadCallback);
 form.onsubmit = async event => {
   event.preventDefault();
   if (busy) return;
-  busy = submit.disabled = forgot.disabled = back.disabled = quotaButton.disabled = true;
+  busy = submit.disabled = forgot.disabled = back.disabled = true;
   say('');
 
   try {
@@ -279,7 +296,8 @@ form.onsubmit = async event => {
       say('Não foi possível entrar. Confira seus dados e tente novamente.');
     }
   } finally {
-    busy = submit.disabled = forgot.disabled = back.disabled = quotaButton.disabled = false;
+    busy = submit.disabled = forgot.disabled = back.disabled = false;
+    updateRecoveryLimit();
   }
 };
 
