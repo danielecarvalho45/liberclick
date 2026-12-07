@@ -24,6 +24,41 @@ back.className = 'forgot';
 back.textContent = 'Voltar ao login';
 submit.after(back);
 
+const quotaButton = document.createElement('button');
+quotaButton.type = 'button';
+quotaButton.className = 'forgot';
+quotaButton.textContent = 'Consultar limite de envio';
+quotaButton.hidden = true;
+submit.after(quotaButton);
+
+let recoveryLimited = false;
+let retryAt = 0;
+
+function showRecoveryLimit() {
+  if (!recoveryLimited) {
+    say('A cota de envio é controlada pelo Supabase. A disponibilidade é verificada ao solicitar um link.');
+  } else if (retryAt > Date.now()) {
+    const minutes = Math.ceil((retryAt - Date.now()) / 60000);
+    say('Limite de envio atingido na última tentativa. Aguarde cerca de ' + minutes +
+      (minutes === 1 ? ' minuto antes de tentar novamente.' : ' minutos antes de tentar novamente.'));
+  } else {
+    say('Limite de envio atingido na última tentativa. Aguarde antes de solicitar um novo link.');
+  }
+}
+
+function handleRecoveryLimit(error) {
+  if (error.status !== 429) return false;
+  recoveryLimited = true;
+  const retryAfter = error.retryAfter?.trim();
+  const retryTime = /^\d+$/.test(retryAfter ?? '') ? Date.now() + Number(retryAfter) * 1000 : Date.parse(retryAfter);
+  retryAt = Number.isFinite(retryTime) ? retryTime : 0;
+  showRecoveryLimit();
+  return true;
+}
+
+quotaButton.onclick = showRecoveryLimit;
+
+
 let mode;
 let busy = false;
 let callback = null;
@@ -33,6 +68,7 @@ const say = message => { byId('notice').textContent = message; };
 
 function setMode(next) {
   mode = next;
+  quotaButton.hidden = next !== 'recover';
   const needsEmail = next === 'login' || next === 'recover';
   const needsPassword = next === 'login' || next === 'reset';
   email.hidden = document.querySelector('label[for=email]').hidden = !needsEmail;
@@ -69,12 +105,17 @@ async function request(path, method, body, token) {
   if (!response.ok) {
     const error = new Error('Falha ao consultar o Supabase');
     error.status = response.status;
+    error.retryAfter = response.headers.get('Retry-After');
     throw error;
   }
   return response.status === 204 ? null : response.json();
 }
 
 async function requestRecovery() {
+  if (retryAt > Date.now()) {
+    showRecoveryLimit();
+    return;
+  }
   const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)),
     byte => byte.toString(16).padStart(2, '0')).join('');
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
@@ -86,8 +127,11 @@ async function requestRecovery() {
     });
     localStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, expires: Date.now() + 3600000 }));
   } catch (error) {
+    if (handleRecoveryLimit(error)) return;
     if (!error.status || error.status >= 500) throw error;
   }
+  recoveryLimited = false;
+  retryAt = 0;
   say('Se o e-mail estiver cadastrado, você receberá um link. Abra-o neste navegador e confira também o spam.');
 }
 
@@ -178,7 +222,7 @@ addEventListener('hashchange', loadCallback);
 form.onsubmit = async event => {
   event.preventDefault();
   if (busy) return;
-  busy = submit.disabled = forgot.disabled = back.disabled = true;
+  busy = submit.disabled = forgot.disabled = back.disabled = quotaButton.disabled = true;
   say('');
 
   try {
@@ -235,7 +279,7 @@ form.onsubmit = async event => {
       say('Não foi possível entrar. Confira seus dados e tente novamente.');
     }
   } finally {
-    busy = submit.disabled = forgot.disabled = back.disabled = false;
+    busy = submit.disabled = forgot.disabled = back.disabled = quotaButton.disabled = false;
   }
 };
 
