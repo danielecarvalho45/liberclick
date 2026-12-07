@@ -40,7 +40,7 @@ async function openView(key){
 }
 buttons.forEach((b,i)=>b.addEventListener('click',()=>openSection(i)));openSection(0);
 
-const aldaKnowledge=[{"terms":["filosofia","missao","proposito","slogan","lema","valores"],"answer":"LIBERCLICK Admin é o primeiro produto da plataforma modular de gestão empresarial. Tudo se resolve com um click. Inteligência para organizar. Tecnologia para simplificar. Inclusão para transformar. Liberdade para viver.","source":"Documento Mestre — Identidade e propósito"},{"terms":["arquitetura","estrutura","construcao","tecnologia","banco de dados"],"answer":"Plataforma única, modular, integrada, escalável e personalizável; núcleo multiempresa e multifilial, autorização no servidor, RLS e auditoria.","source":"Documento Mestre — regras 1–10 e Fundação planejada"},{"terms":["seguranca","privacidade","permissoes","isolamento"],"answer":"Isolamento entre empresas e unidades, privilégios mínimos, proteção de dados e rastreabilidade. A Central exige autorização da proprietária.","source":"Documento Mestre — regras 34–44"},{"terms":["contador","contabilidade"],"answer":"O contador terá acesso individual restrito à contabilidade da própria LIBERCLICK, sem movimentar dinheiro nem acessar operações dos contratantes. A integração do contador ainda não está disponível.","source":"Documento Mestre — Central de Gestão da Proprietária"},{"terms":["novo modulo","ampliacao","reducao","modularidade"],"answer":"A ampliação e redução contratual reutilizam os cadastros existentes, respeitam a vigência e preservam o histórico.","source":"Documento Mestre — regras 1–10 e 38–39"},{"terms":["custos","despesas","investimentos"],"answer":"Despesas e contratação de serviços pagos exigem autorização da proprietária.","source":"Documento Mestre — regras 80–86"},{"terms":["homologacao","implantacao","testes"],"answer":"As funcionalidades devem ser tecnicamente testadas antes da publicação. A homologação definitiva é reservada à proprietária; commit não equivale a publicação.","source":"AGENTS.md e Documento Mestre — regras 56–69, 94"}];
+let aldaKnowledge=[];
 const aldaRoutes=[['contrato','2:1'],['renovacao','2:1'],['vencimento','2:1'],['cobranca','5:1'],['fatura','5:1'],['contas a receber','5:1'],['recebimento','12:1'],['chamado','9:0'],['integridade','11:0'],['indicador','12:0'],['empresa','1:0'],['incidente','11:2'],['plano','8:0']];
 function aldaNormalize(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
 function aldaHas(q,t){return (' '+q+' ').includes(' '+t+' ')||(' '+q+' ').includes(' '+t+'s ');}
@@ -56,6 +56,18 @@ function aldaInterpret(raw){
  if(['oi','ola','bom dia','boa tarde','boa noite','ajuda','quem e voce'].includes(q))return {type:'help'};
  return {type:'unknown'};
 }
+async function aldaRequest(path,body){
+ if(!await checkAccess()||leaving)throw Error('unauthorized');
+ const token=sessionStorage.getItem(sessionKey);if(!token)throw Error('unauthorized');
+ const r=await fetch(authApi.replace('/auth/v1','/rest/v1/')+path,{method:body===undefined?'GET':'POST',headers:{apikey:publicKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!r.ok||leaving)throw Error('alda_request_failed');return r.json();
+}
+async function loadAldaKnowledge(){
+ const rows=await aldaRequest('alda_knowledge_versions?select=topic,version,terms,answer,source&order=topic.asc,version.desc');
+ if(!Array.isArray(rows))throw Error('invalid_knowledge');
+ const latest=new Map();for(const row of rows)if(!latest.has(row.topic))latest.set(row.topic,row);
+ aldaKnowledge=[...latest.values()];
+}
 function aldaDraft(){return 'Rascunho institucional para revisão: Tudo se resolve com um click. Conheça a LIBERCLICK: inteligência para organizar, tecnologia para simplificar, inclusão para transformar e liberdade para viver. Calendário sugerido: apresentação da marca; filosofia; convite para conhecer os produtos disponíveis. Não publicado; sem investimento contratado.';}
 
 const aldaPanel=document.querySelector('.alda'), aldaButton=el('button','Conversar com Alda');aldaButton.type='button';aldaButton.setAttribute('aria-expanded','false');aldaPanel.append(aldaButton);
@@ -64,9 +76,19 @@ const log=el('div');log.setAttribute('role','log');log.setAttribute('aria-live',
 const input=el('input');input.type='text';input.maxLength=500;input.placeholder='Como posso ajudar?';input.setAttribute('aria-label','Comando para Alda');const send=el('button','Enviar');send.type='button';chat.append(input,send);
 function sayAlda(s,role='Alda'){const p=el('p',role+': '+s);p.style.whiteSpace='pre-wrap';log.append(p);while(log.children.length>40)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;return p;}
 let greeted=false;
-function toggleAlda(){chat.hidden=!chat.hidden;aldaButton.setAttribute('aria-expanded',String(!chat.hidden));if(!chat.hidden){if(!greeted){sayAlda('Olá! Consulte contratos, cobranças, indicadores, regras da empresa ou peça um rascunho de marketing.');greeted=true;}input.focus();}}
+function toggleAlda(){chat.hidden=!chat.hidden;aldaButton.setAttribute('aria-expanded',String(!chat.hidden));if(!chat.hidden){if(!greeted){sayAlda('Olá! Consulte contratos, cobranças, indicadores, regras da empresa ou peça um rascunho de marketing. Para guardar uma nota institucional, use Memorizar: seguido da nota. Para ler, use Consultar memória.');greeted=true;}input.focus();}}
 aldaButton.addEventListener('click',toggleAlda);const avatar=aldaPanel.querySelector('.avatar');avatar.tabIndex=0;avatar.setAttribute('role','button');avatar.setAttribute('aria-label','Abrir ou fechar conversa com Alda');avatar.addEventListener('click',toggleAlda);avatar.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleAlda();}});
-async function askAlda(){const raw=input.value.trim();if(!raw||send.disabled)return;send.disabled=true;input.value='';sayAlda(raw,'Você');try{if(!await checkAccess())return;const a=aldaInterpret(raw);if(a.type==='blocked'){sayAlda('Operação não autorizada neste canal. Nenhuma ação externa ou financeira foi executada.');return;}if(a.type==='knowledge'){sayAlda(a.entry.answer+' — Fonte: '+a.entry.source);return;}if(a.type==='draft'){sayAlda(aldaDraft());return;}if(a.type==='ambiguous'){sayAlda('Identifiquei mais de um assunto. Qual você deseja consultar primeiro?');return;}if(a.type==='help'){sayAlda('Sou Alda, especializada na administração e marketing da LIBERCLICK. Posso consultar registros, explicar regras e preparar rascunhos institucionais.');return;}if(a.type!=='query'){sayAlda('Essa solicitação está fora da minha abrangência de conhecimento disponível. Sou especializada na LIBERCLICK.');return;}sayAlda('Consultando registros autorizados…');const rows=await readView(a.key);if(leaving)return;const p=sayAlda(rows.length?'Encontrei '+rows.length+' registro(s) nesta consulta (limite 50).':'Nenhum registro encontrado nesta consulta.');const b=el('button','Abrir registros');b.type='button';b.addEventListener('click',()=>{openSection(Number(a.key.split(':')[0]));openView(a.key);});p.append(b);}catch{if(!leaving)sayAlda('Não foi possível consultar os registros. Nenhuma operação foi executada.');}finally{send.disabled=false;}}
+async function askAlda(){const raw=input.value.trim();if(!raw||send.disabled)return;send.disabled=true;input.value='';sayAlda(raw,'Você');try{if(!await checkAccess())return;if(/^memorizar\s*:/i.test(raw)){
+ const note=raw.slice(raw.indexOf(':')+1).trim();if(!note){sayAlda('Informe uma nota institucional após Memorizar:');return;}
+ if(!window.confirm('Guardar esta nota institucional? Não inclua senhas, dados clínicos ou informações de clientes.')){sayAlda('Nota não armazenada.');return;}
+ await aldaRequest('rpc/alda_remember',{p_note:note});sayAlda('Nota institucional registrada.');return;
+ }
+ if(aldaNormalize(raw)==='consultar memoria'){
+ const rows=await aldaRequest('alda_memory_entries?select=note,created_at&order=created_at.desc&limit=40');
+ if(!Array.isArray(rows))throw Error('invalid_memory');
+ sayAlda(rows.length?rows.map(r=>r.note).join('\n—\n'):'Nenhuma nota institucional registrada.');return;
+ }
+ await loadAldaKnowledge();const a=aldaInterpret(raw);if(a.type==='blocked'){sayAlda('Operação não autorizada neste canal. Nenhuma ação externa ou financeira foi executada.');return;}if(a.type==='knowledge'){sayAlda(a.entry.answer+' — Fonte: '+a.entry.source);return;}if(a.type==='draft'){sayAlda(aldaDraft());return;}if(a.type==='ambiguous'){sayAlda('Identifiquei mais de um assunto. Qual você deseja consultar primeiro?');return;}if(a.type==='help'){sayAlda('Sou Alda, especializada na administração e marketing da LIBERCLICK. Posso consultar registros, explicar regras e preparar rascunhos institucionais.');return;}if(a.type!=='query'){sayAlda('Essa solicitação está fora da minha abrangência de conhecimento disponível. Sou especializada na LIBERCLICK.');return;}sayAlda('Consultando registros autorizados…');const rows=await readView(a.key);if(leaving)return;const p=sayAlda(rows.length?'Encontrei '+rows.length+' registro(s) nesta consulta (limite 50).':'Nenhum registro encontrado nesta consulta.');const b=el('button','Abrir registros');b.type='button';b.addEventListener('click',()=>{openSection(Number(a.key.split(':')[0]));openView(a.key);});p.append(b);}catch{if(!leaving)sayAlda('Não foi possível consultar os registros. Nenhuma operação foi executada.');}finally{send.disabled=false;}}
 send.addEventListener('click',askAlda);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askAlda();}});
 </script><script>
 'use strict';
