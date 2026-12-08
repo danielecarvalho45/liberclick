@@ -2,6 +2,15 @@
 
 Versão 0.1 — 04/12/2026
 
+## 07/12/2026 — Regra obrigatória de não regressão e congelamento funcional após homologação
+
+Determinação expressa da proprietária: impedir a desconstrução de ações, fluxos e comportamentos do sistema já aprovados. A homologação expressa estabelece a referência funcional e congela regras de negócio, resultados, ações, permissões, integrações, automações, interface e navegação aprovadas. É proibido substituir, remover, desativar ou modificar esse comportamento para adotar outro por iniciativa do agente, inclusive em novas construções, manutenções e refatorações.
+
+Antes de intervir, identificar funcionalidades homologadas afetadas, conferir a referência documentada e a implementação real, preservar o contrato funcional e executar testes internos de regressão pertinentes. Reutilizar e complementar sem desconstruir. Correção cirúrgica autorizada pode alterar implementação interna para restaurar ou preservar o comportamento aprovado, sem reintroduzir vulnerabilidades nem reduzir controles de segurança. Alteração intencional do comportamento homologado exige decisão expressa e VERDE específico da proprietária, com descrição do comportamento anterior, mudança pretendida, impactos e critérios de aceitação; autorização de outro escopo não se transfere. Registrar nova homologação sem apagar o histórico. Se teste revelar regressão, bloquear publicação e conclusão da parte afetada até correção autorizada ou resolução de impedimento concreto, preservando dados e isolamento. Testes técnicos não substituem homologação operacional.
+
+Protocolo operacional correspondente inserido no AGENTS.md, commit c7b19a80eb9af05116f7b5f28fffd2f647b1de05, com releitura da main e preservação integral do texto anterior verificadas. Complementa as 95 regras supremas sem revogá-las. Aplicável a todos os chats e agentes LIBERCLICK, inclusive ChatGPT e Codex. Escopo exclusivamente documental; não modifica código funcional, banco, deploy ou CAPO. Não constitui por si só bloqueio automatizado de commits ou garantia de ausência de regressões.
+
+
 ## 07/12/2026 — Protocolo obrigatório de execução técnica — determinação da proprietária
 
 Autorização documental expressa: “Transforme”. As regras supremas e o AGENTS.md são comandos operacionais que direcionam ações técnicas, não orientações para elaboração de respostas. Aplicar o protocolo obrigatório inserido no início do [AGENTS.md](AGENTS.md#protocolo-obrigatório-de-execução-técnica--07122026), commit 84432b79bf5d570bf50b00b161ae3ce29877455c, verificado por releitura da main com preservação integral do conteúdo anterior.
