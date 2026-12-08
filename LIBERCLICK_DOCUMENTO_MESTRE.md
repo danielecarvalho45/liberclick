@@ -2,6 +2,15 @@
 
 Versão 0.1 — 04/12/2026
 
+## 07/12/2026 — Protocolo obrigatório de execução técnica — determinação da proprietária
+
+Autorização documental expressa: “Transforme”. As regras supremas e o AGENTS.md são comandos operacionais que direcionam ações técnicas, não orientações para elaboração de respostas. Aplicar o protocolo obrigatório inserido no início do [AGENTS.md](AGENTS.md#protocolo-obrigatório-de-execução-técnica--07122026), commit 84432b79bf5d570bf50b00b161ae3ce29877455c, verificado por releitura da main com preservação integral do conteúdo anterior.
+
+VERDE vigente → verificação física → intervenção mínima → construção/correção → versionamento → aplicação autorizada quando pertinente → testes internos → correção de falhas → verificação de integridade e regressões → registro → encerramento. Antes de encerrar, verificar se há ação técnica pendente, autorizada e executável; se houver, executá-la. Não substituir ação por relatório, promessa ou planejamento. Encerrar somente por conclusão comprovada ou bloqueio concreto; continuar etapas independentes seguras. A resposta final é consequência da execução. Preservar as 95 regras, modalidades de trabalho, segurança, isolamento CAPO, custos, autorizações específicas e homologação exclusiva da proprietária.
+
+Ocorrência que motivou a formalização: tarefa de inclusão da logomarca do cliente interrompida após inspeção do GitHub e do LIBERCLICK-CORE, sem alteração aplicada e sem bloqueio técnico constatado. Seu VERDE permanece vigente; a tarefa não está concluída. Esta intervenção é exclusivamente documental e não altera banco, frontend ou publicação. O protocolo reforça as regras existentes, sem garantir por si só a aderência futura de todos os agentes.
+
+
 
 
 ## 07/12/2026 — VERDE documental — Protocolo de execução orientada por escopo (ChatGPT e Codex)
