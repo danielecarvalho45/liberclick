@@ -10,6 +10,16 @@ Uma etapa concluída deve conduzir à próxima etapa aplicável sem novo comando
 
 Preservar integralmente as 95 regras supremas e todas as decisões homologadas, incluindo isolamento CAPO, segurança, custos, autorização e não regressão. Este protocolo não concede autorização para novos escopos.
 
+## Proteção obrigatória contra regressão e congelamento de funcionalidades homologadas
+
+A homologação expressa da proprietária estabelece a referência funcional aprovada e congela seu comportamento: regras de negócio, fluxos, ações, resultados, permissões, integrações, automações, interface e navegação aprovadas. É proibido desconstruir, substituir, remover, desativar ou alterar esse comportamento para adotar outra solução por iniciativa do agente, inclusive durante construção de outros módulos, refatoração ou manutenção.
+
+Antes de qualquer intervenção, identificar os fluxos homologados potencialmente afetados e confrontar o comportamento documentado com a implementação e os testes existentes. Reutilizar e complementar sem regressão. Corrigir defeitos por intervenção cirúrgica que restabeleça o comportamento aprovado, sem redesenhar a funcionalidade. O congelamento é funcional, não impede correções internas autorizadas que preservem o contrato aprovado e os controles de segurança.
+
+Qualquer mudança intencional de comportamento homologado exige decisão expressa e VERDE específico da proprietária, com identificação do comportamento anterior, alteração pretendida, impactos e critérios de aceitação. Um VERDE para outro escopo não autoriza essa mudança. A nova homologação deve ser registrada sem apagar o histórico anterior.
+
+Executar testes internos de regressão dos fluxos afetados antes de concluir ou publicar. Se houver regressão, não publicar nem declarar conclusão; corrigir dentro do escopo autorizado ou interromper a parte afetada diante de risco ou conflito comprovado. Preservar segurança, dados e isolamento; não reintroduzir vulnerabilidade para reproduzir comportamento anterior. Registrar evidências, versão de referência e homologação expressa no Documento Mestre. Testes internos não equivalem a homologação operacional.
+
 ## Escopo obrigatório
 Este repositório é exclusivamente LIBERCLICK. Trabalhe apenas em danielecarvalho45/liberclick e nos ambientes LIBERCLICK explicitamente verificados. Proibida qualquer escrita, manutenção, deploy, conexão operacional ou transferência de dados do CAPO. Em caso de dúvida ou divergência, interrompa a operação.
 
