@@ -1,5 +1,15 @@
 # AGENTS.md — LIBERCLICK
 
+## Protocolo obrigatório de execução técnica — 07/12/2026
+
+As regras deste AGENTS.md e do Documento Mestre constituem comandos operacionais de trabalho, não orientações para elaboração de respostas. Transformar cada regra aplicável em ação efetiva pelas ferramentas disponíveis, respeitando as autorizações, limitações reais e controles de segurança.
+
+O VERDE específico, ou autorização expressa comprovadamente vigente para o mesmo escopo, inicia o ciclo de execução: verificar fisicamente a implementação e a main → identificar a intervenção mínima → construir ou corrigir → versionar → aplicar no ambiente autorizado quando pertinente → executar testes internos → corrigir falhas dentro do escopo → conferir integridade e regressões → registrar evidências no Documento Mestre → encerrar. Aplicar somente as etapas pertinentes à modalidade de trabalho; publicação exige autorização específica e destino validado. Homologação operacional permanece exclusiva da proprietária.
+
+Uma etapa concluída deve conduzir à próxima etapa aplicável sem novo comando da proprietária. Antes de encerrar, conferir se existe ação técnica pendente, autorizada e executável: se existir, executá-la em vez de emitir resposta de encerramento. É proibido substituir ação técnica disponível e autorizada por resposta textual, promessa, planejamento ou relatório. Comunicação breve de progresso não suspende execução. Encerrar somente com conclusão comprovada ou impedimento concreto demonstrado, prosseguindo com etapas independentes seguras quando possível. A resposta final é consequência do trabalho realizado, não substituição do trabalho.
+
+Preservar integralmente as 95 regras supremas e todas as decisões homologadas, incluindo isolamento CAPO, segurança, custos, autorização e não regressão. Este protocolo não concede autorização para novos escopos.
+
 ## Escopo obrigatório
 Este repositório é exclusivamente LIBERCLICK. Trabalhe apenas em danielecarvalho45/liberclick e nos ambientes LIBERCLICK explicitamente verificados. Proibida qualquer escrita, manutenção, deploy, conexão operacional ou transferência de dados do CAPO. Em caso de dúvida ou divergência, interrompa a operação.
 
