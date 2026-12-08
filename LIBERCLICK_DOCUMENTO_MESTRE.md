@@ -2,6 +2,21 @@
 
 Versão 0.1 — 04/12/2026
 
+## 07/12/2026 — Protocolo central de execução técnica — metodologia CAPO adaptada à LIBERCLICK
+
+Determinação expressa da proprietária: “Vamos fazer igual do capo”, após comparação exclusivamente documental dos protocolos de execução. Adotar como procedimento central da LIBERCLICK a sequência de responsabilidade técnica, VERDE único por escopo e entrega comprovada, inspirada na metodologia de manutenção e construção já utilizada pela proprietária, sem copiar código, dados, credenciais, configurações ou ambientes CAPO. Não substituir os controles de segurança nem as 95 regras supremas.
+
+**Antes do VERDE:** investigação imediata em leitura, confronto com documentação e implementação física, diagnóstico breve, delimitação da intervenção, riscos, dependências protegidas, critérios de teste e escolha do executor pela proprietária. Se autorização vigente já estiver comprovada, retomar do ponto pendente sem refazer etapas concluídas.
+
+**VERDE único:** para novo trabalho com entrega completa, delimitar previamente todas as etapas aplicáveis, inclusive backup reversível, implementação, versionamento, migração, aplicação, testes internos, correção de falhas, integração à main, publicação quando expressamente incluída e destino LIBERCLICK validado, conferência e registro. Um VERDE para esse escopo autoriza o conjunto, sem microaprovações. Preservar a regra 86: não publicar se a publicação não estiver expressamente autorizada; não ampliar retroativamente VERDE anterior. Não antecipar testes operacionais reservados para homologação final.
+
+**Depois do VERDE:** o ChatGPT, quando escolhido executor, responde pela execução técnica dentro de seus acessos e capacidades, assim como o Codex quando escolhido. Executar, aplicar, testar, corrigir, verificar regressões e registrar, sem substituir trabalho por respostas textuais, sem delegação automática ou repetição de autorização. Encerrar somente por conclusão comprovada ou impedimento concreto, mantendo execução das etapas independentes seguras. A proprietária decide, autoriza e homologa; não cabe a ela conduzir microetapas técnicas.
+
+**Entrega:** comprovar commits, migrações, testes, fiscal/advisors pertinentes, build e publicação quando autorizados e disponíveis. Diferenciar testes internos, publicação e homologação operacional; registrar evidências, limitações e ponto exato de continuidade. Funcionalidade homologada fica congelada e protegida contra alterações de comportamento não autorizadas.
+
+O protocolo central está no início do AGENTS.md, commit f4bc0054272d4d26a6e28b82cf48e73fe637820d, com releitura da main e preservação integral do conteúdo anterior verificadas. As demais seções detalham controles técnicos, não constituem novas etapas burocráticas. A ocorrência da tarefa 3 (VERDE seguido apenas por investigação, sem aplicação e sem impedimento técnico constatado para notificações internas) permanece pendente de execução técnica; não declarar resolvida pela mudança documental. Autorizações vigentes permanecem válidas nos respectivos escopos. Intervenção exclusivamente documental, sem alteração funcional, banco, publicação ou CAPO. A eficácia do protocolo depende de execução comprovada; não é garantia automatizada contra interrupções.
+
+
 ## 07/12/2026 — Regra obrigatória de não regressão e congelamento funcional após homologação
 
 Determinação expressa da proprietária: impedir a desconstrução de ações, fluxos e comportamentos do sistema já aprovados. A homologação expressa estabelece a referência funcional e congela regras de negócio, resultados, ações, permissões, integrações, automações, interface e navegação aprovadas. É proibido substituir, remover, desativar ou modificar esse comportamento para adotar outro por iniciativa do agente, inclusive em novas construções, manutenções e refatorações.
