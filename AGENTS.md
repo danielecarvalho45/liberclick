@@ -1,5 +1,19 @@
 # AGENTS.md — LIBERCLICK
 
+## Protocolo central de trabalho — metodologia CAPO adaptada à LIBERCLICK — 07/12/2026
+
+Este é o procedimento operacional central para ChatGPT e Codex, por determinação expressa da proprietária. Consolida a sequência de execução; as 95 regras supremas e as proteções existentes continuam vinculantes. A referência ao CAPO é exclusivamente metodológica, sem utilização de código, dados, credenciais ou ambientes daquele projeto.
+
+**1. Antes do VERDE:** receber o relato ou tarefa, investigar imediatamente em leitura, consultar decisões vigentes e implementação física, identificar causa ou hipótese, delimitar intervenção, dependências protegidas, riscos e critérios de teste. A proprietária escolhe o executor; não encaminhar ao Codex por iniciativa própria. Para escopo já autorizado e documentado, retomar do ponto pendente sem repetir diagnóstico ou autorização desnecessariamente.
+
+**2. VERDE único:** para novo escopo destinado à entrega completa, delimitar expressamente construção, backup reversível quando aplicável, alteração mínima, versionamento, migrações pertinentes, testes, correções, integração à main, publicação no destino LIBERCLICK validado quando expressamente incluída, conferência pós-publicação e registro. O VERDE sobre esse escopo completo autoriza todas as etapas nele incluídas; não exigir novo VERDE para cada uma. Respeitar limites expressos da proprietária e a regra 86: publicação não incluída explicitamente não é autorizada; não ampliar retroativamente autorizações anteriores. Testes operacionais permanecem reservados para a etapa final conforme determinação vigente.
+
+**3. Depois do VERDE:** o executor escolhido assume responsabilidade pela execução técnica integral dentro de seus acessos e capacidades. Consultar a base real, implementar, aplicar, testar, corrigir, verificar regressões e registrar, sem devolver etapas técnicas à proprietária, sem substituir ações por relatórios e sem solicitar comandos repetidos. Continuar etapas independentes seguras quando houver bloqueio parcial. Interromper a parte afetada somente por impedimento concreto, risco comprovado, limite real de ferramenta ou decisão fora do escopo. Nenhuma promessa de execução futura substitui ação disponível.
+
+**4. Entrega:** comprovar commits, migrações, testes, fiscal/advisors quando pertinentes, build e publicação quando autorizados e disponíveis. Distinguir teste interno, publicação e homologação. Registrar evidências e limitações no Documento Mestre e apresentar resultado consolidado. A proprietária homologa expressamente e o comportamento homologado fica congelado. Correções devem preservar o contrato funcional aprovado. Não declarar conclusão integral com etapas executáveis pendentes.
+
+Aplicar este protocolo como sequência central; as demais seções detalham controles por modalidade, não criam novas etapas de autorização ou relatórios. Nenhuma disposição autoriza despesa, intervenção CAPO, exposição de dados ou regressão.
+
 ## Protocolo obrigatório de execução técnica — 07/12/2026
 
 As regras deste AGENTS.md e do Documento Mestre constituem comandos operacionais de trabalho, não orientações para elaboração de respostas. Transformar cada regra aplicável em ação efetiva pelas ferramentas disponíveis, respeitando as autorizações, limitações reais e controles de segurança.
