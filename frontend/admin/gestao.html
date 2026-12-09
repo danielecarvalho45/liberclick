@@ -146,6 +146,42 @@ async function askAlda(){const raw=input.value.trim();if(!raw||send.disabled)ret
  if(['notificacoes','alertas','consultar notificacoes','consultar alertas','alertas administrativos','notificacoes administrativas'].includes(aldaNormalize(raw))){const rows=await readRoutineAlerts();if(leaving)return;const p=sayAlda(rows.length?rows.slice(0,40).map(t=>t.subject+' — '+routineAlertText(t)+' — '+t.responsible).join('\n'):'Nenhuma notificação ativa.');const b=el('button','Abrir notificações');b.type='button';b.onclick=openRoutineAlerts;p.append(b);return;}
  if(['tarefas','minhas tarefas','consultar tarefas','agenda','agenda de compromissos','prazos','pendencias administrativas','tarefas vencidas'].includes(aldaNormalize(raw))){const data=await aldaRequest('rpc/management_action',{p_action:'agenda',p_data:{}});if(leaving)return;if(!Array.isArray(data.tasks))throw Error('invalid agenda');const rows=aldaNormalize(raw)==='tarefas vencidas'?data.tasks.filter(t=>t.overdue):data.tasks;const p=sayAlda(rows.length?rows.slice(0,40).map(t=>(t.overdue?'VENCIDA — ':'')+t.subject+' — '+t.responsible+' — '+(t.due_on||'Sem prazo')+(t.appointment_at?' — '+routineTime(t.appointment_at):'')).join('\n'):'Nenhuma tarefa nesta consulta.');const b=el('button','Abrir agenda');b.type='button';b.onclick=()=>openRoutineAgenda(false);p.append(b);return;}
  await loadAldaKnowledge();const a=aldaInterpret(raw);if(a.type==='blocked'){sayAlda('Operação não autorizada neste canal. Nenhuma ação externa ou financeira foi executada.');return;}if(a.type==='knowledge'){sayAlda(a.entry.answer+' — Fonte: '+a.entry.source);return;}if(a.type==='draft'){sayAlda(aldaDraft());return;}if(a.type==='ambiguous'){sayAlda('Identifiquei mais de um assunto. Qual você deseja consultar primeiro?');return;}if(a.type==='help'){sayAlda('Sou Alda, especializada na administração e marketing da LIBERCLICK. Posso consultar registros, explicar regras e preparar rascunhos institucionais.');return;}if(a.type!=='query'){sayAlda('Essa solicitação está fora da minha abrangência de conhecimento disponível. Sou especializada na LIBERCLICK.');return;}sayAlda('Consultando registros autorizados…');const rows=await readView(a.key);if(leaving)return;const p=sayAlda(rows.length?'Encontrei '+rows.length+' registro(s) nesta consulta (limite 50).':'Nenhum registro encontrado nesta consulta.');const b=el('button','Abrir registros');b.type='button';b.addEventListener('click',()=>{openSection(Number(a.key.split(':')[0]));openView(a.key);});p.append(b);}catch{if(!leaving)sayAlda('Não foi possível consultar os registros. Nenhuma operação foi executada.');}finally{send.disabled=false;}}
+
+// Automatic owner-only alerts: no external delivery, no persistent browser storage.
+function routineAlertFingerprint(t){return JSON.stringify([t.id,t.alerts.deadline||'',t.alerts.appointment||'',t.due_on||'',t.appointment_at||'',t.responsible||'']);}
+function createRoutineAlertMonitor(deps){
+ let busy=false,previous=new Set();
+ return async function refresh(){
+  if(busy||deps.inactive())return;
+  busy=true;
+  try{
+   const rows=await deps.read();
+   if(deps.inactive())return;
+   const next=new Set(rows.map(routineAlertFingerprint));
+   const fresh=rows.filter(t=>!previous.has(routineAlertFingerprint(t)));
+   deps.render(rows);
+   if(fresh.length)deps.announce(fresh);
+   previous=next;
+  }catch{if(!deps.inactive())deps.failure();}
+  finally{busy=false;}
+ };
+}
+const routineNotice=el('section');routineNotice.className='panel';routineNotice.hidden=true;
+const routineNoticeTitle=el('h2','Alda — avisos administrativos');
+const routineNoticeStatus=el('p');routineNoticeStatus.setAttribute('role','status');routineNoticeStatus.setAttribute('aria-live','polite');
+const routineNoticeOpen=el('button','Consultar notificações');routineNoticeOpen.type='button';routineNoticeOpen.onclick=openRoutineAlerts;
+routineNotice.append(routineNoticeTitle,routineNoticeStatus,routineNoticeOpen);aldaPanel.after(routineNotice);
+const refreshRoutineNotice=createRoutineAlertMonitor({
+ inactive:()=>leaving||document.hidden,
+ read:readRoutineAlerts,
+ render:rows=>{routineNotice.hidden=rows.length===0;routineNoticeStatus.textContent=rows.length?rows.length+' tarefa(s) precisam de atenção. '+rows.slice(0,3).map(t=>t.subject+' — '+routineAlertText(t)).join(' | '):'';},
+ announce:rows=>{const p=sayAlda('Atenção: '+rows.length+' aviso(s) novo(s) ou atualizado(s). '+rows.slice(0,5).map(t=>t.subject+' — '+routineAlertText(t)).join(' | '));const b=el('button','Abrir notificações');b.type='button';b.onclick=openRoutineAlerts;p.append(b);},
+ failure:()=>{routineNotice.hidden=false;routineNoticeStatus.textContent='Não foi possível atualizar os avisos. Consulte novamente.';}
+});
+window.addEventListener('pageshow',refreshRoutineNotice);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshRoutineNotice();});
+setInterval(refreshRoutineNotice,60000);
+
 send.addEventListener('click',askAlda);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askAlda();}});
 </script><script>
 'use strict';
